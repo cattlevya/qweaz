@@ -1,4 +1,5 @@
 .DS_Store
 Thumbs.db
 *.log
+*.pdf
 node_modules/
