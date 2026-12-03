@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eldiru Quiz Capture &amp; List</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icons/icon48.png" width="26" height="26" alt="" aria-hidden="true" class="brand-icon">
+        <h1>Eldiru Quiz</h1>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="Mode ekstensi">
+        <button
+          type="button"
+          id="tabCaptureBtn"
+          class="tab-btn active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="capturePanel"
+        >
+          Capture
+        </button>
+        <button
+          type="button"
+          id="tabInputBtn"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="inputPanel"
+          tabindex="-1"
+        >
+          Mode Input
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section id="detectCard" class="card status-card" aria-label="Status halaman quiz">
+        <div id="detectLoading" class="detect-loading">Mendeteksi halaman quiz aktif...</div>
+
+        <div id="detectError" class="notice notice-warning hidden" role="status"></div>
+
+        <div id="detectSuccess" class="hidden">
+          <div class="quiz-title-row">
+            <span id="quizModeBadge" class="badge-mode">Quiz</span>
+            <h2 id="quizTitle" class="quiz-title">-</h2>
+          </div>
+          <p id="courseName" class="course-name hidden"></p>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Halaman</span>
+              <strong id="statPages" class="stat-value">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Soal</span>
+              <strong id="statQuestions" class="stat-value">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Per hal.</span>
+              <strong id="statPerPage" class="stat-value">0</strong>
+            </div>
+          </div>
+
+          <div id="sequentialNotice" class="notice notice-info hidden">
+            <strong>Navigasi bertahap:</strong> <span id="lockedCountText"></span> soal masih terkunci dan baru bisa diambil setelah dibuka.
+          </div>
+        </div>
+      </section>
+
+      <section id="capturePanel" class="tab-panel" role="tabpanel" aria-labelledby="tabCaptureBtn">
+        <div id="settingsCard" class="card settings-card">
+          <label class="checkbox-row">
+            <input type="checkbox" id="optIncludeImages" checked>
+            <span>Sertakan gambar soal untuk tampilan offline</span>
+          </label>
+
+          <div class="form-row">
+            <div class="field-group">
+              <label for="optPageFrom">Dari hal.</label>
+              <input type="number" id="optPageFrom" min="1" placeholder="Semua">
+            </div>
+            <div class="field-group">
+              <label for="optPageTo">Sampai hal.</label>
+              <input type="number" id="optPageTo" min="1" placeholder="Semua">
+            </div>
+            <div class="field-group">
+              <label for="optSpeed">Jeda muat</label>
+              <select id="optSpeed">
+                <option value="200" selected>Normal (200ms)</option>
+                <option value="450">Lambat (450ms)</option>
+                <option value="80">Cepat (80ms)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="progressCard" class="card progress-card hidden">
+          <div class="progress-header">
+            <span id="progressText">Menyiapkan pemindaian...</span>
+            <span id="progressCount" class="progress-count">0/0</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+          <div class="progress-actions">
+            <span id="collectedInfo" class="collected-info">0 soal terkumpul</span>
+            <button type="button" id="btnAbort" class="btn btn-danger-outline btn-sm">Batalkan</button>
+          </div>
+        </div>
+
+        <div id="scanFeedback" class="notice hidden" role="status" aria-live="polite"></div>
+
+        <div class="actions">
+          <div class="cta-row">
+            <button type="button" id="btnScanList" class="btn btn-primary" disabled>
+              Gabung Semua Soal
+            </button>
+            <button type="button" id="btnScanSs" class="btn btn-outline" disabled>
+              SS Semua (PNG)
+            </button>
+          </div>
+          <button type="button" id="btnOpenLatest" class="btn btn-ghost hidden">
+            Buka Hasil Terakhir
+          </button>
+        </div>
+      </section>
+
+      <section id="inputPanel" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabInputBtn">
+        <div id="inputModeNotice" class="notice notice-warning hidden" role="status"></div>
+
+        <div class="card input-card">
+          <div class="input-card-header">
+            <label for="inputAnswersText" class="input-label">Tempel jawaban dari AI</label>
+            <button type="button" id="btnClearInput" class="btn-link">Bersihkan</button>
+          </div>
+          <p class="input-hint">
+            Tempel seluruh respons AI (blok <code>```json</code> dari ekspor Markdown) atau daftar baris seperti <code>1. a</code>, <code>2. b</code>.
+          </p>
+          <textarea
+            id="inputAnswersText"
+            rows="6"
+            placeholder='{"answers": {"1": "a", "2": ["a", "c"], "3": "True"}}'
+          ></textarea>
+          <div id="inputParseStatus" class="parse-status" aria-live="polite">Belum ada jawaban yang ditempel.</div>
+
+          <label class="checkbox-row checkbox-row-compact">
+            <input type="checkbox" id="optAutoAdvance" checked>
+            <span>Otomatis lanjut ke halaman berikutnya (berhenti sebelum Finish)</span>
+          </label>
+        </div>
+
+        <div id="fillProgressCard" class="card progress-card hidden">
+          <div class="progress-header">
+            <span id="fillProgressText">Mengisi jawaban...</span>
+            <span id="fillProgressCount" class="progress-count">0/0</span>
+          </div>
+          <div class="progress-track">
+            <div id="fillProgressBar" class="progress-fill"></div>
+          </div>
+          <div class="progress-actions">
+            <span id="fillPagesInfo" class="collected-info">0 halaman diproses</span>
+            <button type="button" id="btnAbortFill" class="btn btn-danger-outline btn-sm">Hentikan</button>
+          </div>
+        </div>
+
+        <div id="fillFeedback" class="notice hidden" role="status" aria-live="polite"></div>
+
+        <div class="actions">
+          <button type="button" id="btnStartFill" class="btn btn-primary" disabled>
+            Isi Jawaban ke Halaman
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="lib/parser-utils.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
