@@ -12,6 +12,7 @@
   let detectedData = null;
   let parsedInput = { ok: false, count: 0, answers: {}, formatDetected: 'none', error: '' };
   let isFillRunning = false;
+  let copyMdTimer = null;
 
   const els = {
     tabCaptureBtn: document.getElementById('tabCaptureBtn'),
@@ -36,6 +37,8 @@
     btnAbort: document.getElementById('btnAbort'),
     scanFeedback: document.getElementById('scanFeedback'),
     btnStartScan: document.getElementById('btnStartScan'),
+    resultActions: document.getElementById('resultActions'),
+    btnCopyMd: document.getElementById('btnCopyMd'),
     btnOpenLatest: document.getElementById('btnOpenLatest'),
     inputAnswersText: document.getElementById('inputAnswersText'),
     btnClearInput: document.getElementById('btnClearInput'),
@@ -181,12 +184,12 @@
       els.scanFeedback.textContent = 'Pemindaian dibatalkan.';
       els.scanFeedback.className = 'feedback-bar feedback-warn';
     } else if (scan.status === 'done') {
-      els.scanFeedback.textContent = scan.statusText || 'Selesai. Klik Buka Halaman Soal di bawah.';
+      els.scanFeedback.textContent = scan.statusText || 'Selesai. Salin MD atau lihat detail.';
       els.scanFeedback.className = 'feedback-bar feedback-info';
       els.btnOpenLatest.textContent = scan.collectedCount
-        ? `Buka Halaman Soal (${scan.collectedCount} soal)`
-        : 'Buka Halaman Soal';
-      els.btnOpenLatest.classList.remove('hidden');
+        ? `Lihat Detail (${scan.collectedCount})`
+        : 'Lihat Detail';
+      els.resultActions.classList.remove('hidden');
     } else {
       els.scanFeedback.classList.add('hidden');
     }
@@ -296,6 +299,36 @@
     }
   }
 
+  async function copyLatestMarkdown() {
+    els.btnCopyMd.disabled = true;
+    try {
+      const stored = await chrome.storage.local.get(['eldiruLatestScan']);
+      const latest = stored?.eldiruLatestScan;
+      if (!latest || !Array.isArray(latest.questions) || latest.questions.length === 0) {
+        els.scanFeedback.textContent = 'Belum ada hasil soal tersimpan. Klik Ambil Semua Soal dahulu.';
+        els.scanFeedback.className = 'feedback-bar feedback-warn';
+        return;
+      }
+
+      const md = globalThis.EldiruUtils.formatAsMarkdown(latest, { includeInputPrompt: true });
+      await navigator.clipboard.writeText(md);
+
+      els.btnCopyMd.textContent = 'Tersalin!';
+      if (copyMdTimer) clearTimeout(copyMdTimer);
+      copyMdTimer = setTimeout(() => {
+        els.btnCopyMd.textContent = 'Copy MD';
+      }, 1800);
+
+      els.scanFeedback.textContent = `Markdown (${latest.questions.length} soal) berhasil disalin.`;
+      els.scanFeedback.className = 'feedback-bar feedback-info';
+    } catch (err) {
+      els.scanFeedback.textContent = `Gagal menyalin Markdown: ${err?.message || 'Clipboard tidak tersedia.'}`;
+      els.scanFeedback.className = 'feedback-bar feedback-error';
+    } finally {
+      els.btnCopyMd.disabled = false;
+    }
+  }
+
   async function startFill() {
     if (!activeTabId || !parsedInput.ok || parsedInput.count === 0) return;
     savePreferences();
@@ -356,6 +389,7 @@
     els.btnAbort.addEventListener('click', () => {
       chrome.runtime.sendMessage({ type: 'BG_ABORT_SCAN' }).catch(() => {});
     });
+    els.btnCopyMd.addEventListener('click', copyLatestMarkdown);
     els.btnOpenLatest.addEventListener('click', () => {
       chrome.runtime.sendMessage({ type: 'BG_OPEN_VIEWER', autoSs: false }).catch(() => {});
     });
@@ -380,10 +414,10 @@
 
     if (stateRes?.ok) {
       if (stateRes.hasLatestScan) {
-        els.btnOpenLatest.classList.remove('hidden');
+        els.resultActions.classList.remove('hidden');
         els.btnOpenLatest.textContent = stateRes.latestSummary?.totalQuestions
-          ? `Buka Halaman Soal (${stateRes.latestSummary.totalQuestions} soal)`
-          : 'Buka Halaman Soal';
+          ? `Lihat Detail (${stateRes.latestSummary.totalQuestions})`
+          : 'Lihat Detail';
       }
       if (stateRes.scan && stateRes.scan.status === 'running') {
         renderScanState(stateRes.scan);

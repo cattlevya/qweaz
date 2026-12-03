@@ -455,6 +455,29 @@ input[type="checkbox"]:not(:disabled) {
   opacity: 0.45;
 }
 
+.result-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-outline-accent {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid #0f766e;
+  background: #ecfdf5;
+  color: #0f766e;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn-outline-accent:hover {
+  background: #d1fae5;
+}
+
 .btn-text {
   width: 100%;
   min-height: 42px;

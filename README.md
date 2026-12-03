@@ -31,7 +31,7 @@ Dirancang agar Anda tidak perlu membuka halaman dan melakukan screenshot satu pe
 - **Ambil Seluruh Halaman Otomatis**
   - Mengumpulkan semua soal pada `attempt.php`, `review.php`, dan `summary.php` lengkap dengan gambar secara offline (Base64 hingga 8 MB per gambar).
   - Mendukung layout 1 soal per halaman, 5/10/N soal per halaman, maupun `showall=1` saat review, serta mendeteksi soal terkunci pada kuis bertipe *Sequential*.
-  - Setelah pemindaian selesai, klik tombol **Buka Halaman Soal** untuk masuk ke tampilan gabungan. Jika opsi **Unduh screenshot semua soal (PNG)** dicentang sebelum memindai, halaman gabungan langsung dibuka untuk mengunduh PNG penuh dan tombol **Unduh SS (PNG)** diaktifkan.
+  - Setelah pemindaian selesai, tombol cepat **Copy MD** dan **Lihat Detail** langsung muncul di popup agar Anda bisa langsung menyalin Markdown (+ Prompt AI) ke clipboard tanpa harus membuka halaman detail terlebih dahulu. Jika opsi **Unduh screenshot semua soal (PNG)** dicentang sebelum memindai, halaman detail langsung dibuka untuk mengunduh PNG penuh dan tombol **Unduh SS (PNG)** diaktifkan.
 - **Screenshot Penuh PNG & Simpan PDF**
   - **Unduh SS (PNG)** (tampil bila checkbox screenshot dicentang dari popup): auto-scroll seluruh halaman gabungan dan menyusun hasilnya ke file PNG beresolusi tajam (menyesuaikan DPI scaling Windows 100%, 125%, 150%).
   - **Pemecahan Cerdas**: jika total tinggi halaman melebihi batas kanvas browser (14.000 px), hasil otomatis dipecah tepat di batas antar kartu soal sehingga tidak ada soal yang terpotong di tengah.
@@ -105,10 +105,10 @@ git clone https://github.com/cattlevya/qweaz.git
 1. Buka halaman quiz di Eldiru (`attempt.php`, `review.php`, atau `summary.php`).
 2. Klik ikon **Qweaz** di toolbar browser.
 3. Centang **Unduh screenshot semua soal (PNG)** bila ingin mengunduh gambar PNG penuh setelah pemindaian, atau biarkan tidak dicentang untuk membuka viewer secara manual lewat tombol.
-4. Klik **Ambil Semua Soal**, lalu klik **Buka Halaman Soal** untuk masuk ke tampilan gabungan.
+4. Klik **Ambil Semua Soal**. Setelah selesai, klik **Copy MD** untuk langsung menyalin Markdown, atau klik **Lihat Detail** untuk masuk ke tampilan gabungan.
 
 ### B. Alur Ekspor Markdown ke AI lalu Mode Input
-1. Pada halaman viewer, buka menu **Ekspor** lalu pilih **Salin Markdown (+ Prompt AI)**.
+1. Setelah pemindaian selesai di popup, klik **Copy MD** (atau buka **Lihat Detail** lalu pilih menu **Ekspor** > **Salin Markdown (+ Prompt AI)**).
 2. Tempelkan hasil Markdown ke AI pilihan Anda. AI akan menjawab soal dan menyertakan blok ```` ```json ```` di bagian akhir.
 3. Kembali ke tab halaman pengerjaan quiz Eldiru (`attempt.php`), buka ikon **Qweaz**, lalu pindah ke tab **Input**.
 4. Tempel seluruh respons AI (atau hanya blok JSON / daftar nomor) ke kotak teks, lalu klik **Isi Jawaban**.
