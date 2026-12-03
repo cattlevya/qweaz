@@ -981,3 +981,32 @@ test('Extension manifest and referenced files exist and are valid', () => {
     assert.ok(fs.statSync(full).size > 0, `Empty required file: ${rel}`);
   }
 });
+
+test('DOM element bindings in popup.js and viewer.js match HTML IDs', () => {
+  const pairs = [
+    { jsFile: 'popup.js', htmlFile: 'popup.html' },
+    { jsFile: 'viewer.js', htmlFile: 'viewer.html' }
+  ];
+
+  for (const { jsFile, htmlFile } of pairs) {
+    const js = fs.readFileSync(path.join(rootDir, jsFile), 'utf8');
+    const html = fs.readFileSync(path.join(rootDir, htmlFile), 'utf8');
+
+    const elsBlockMatch = js.match(/const\s+els\s*=\s*\{([\s\S]*?)\n\s*\};/);
+    assert.ok(elsBlockMatch, `${jsFile}: missing const els = { ... }; block`);
+
+    const elsBlock = elsBlockMatch[1];
+    const definedProps = new Set();
+    const getByIdCalls = [...elsBlock.matchAll(/([A-Za-z0-9_]+)\s*:\s*document\.getElementById\(\s*['"]([^'"]+)['"]\s*\)/g)];
+    for (const m of getByIdCalls) {
+      definedProps.add(m[1]);
+      const idAttrPattern = new RegExp(`id\\s*=\\s*["']${m[2]}["']`);
+      assert.ok(idAttrPattern.test(html), `${jsFile} binds #${m[2]}, missing in ${htmlFile}`);
+    }
+
+    const usedProps = [...js.matchAll(/\bels\.([A-Za-z0-9_]+)\b/g)].map((m) => m[1]);
+    for (const prop of new Set(usedProps)) {
+      assert.ok(definedProps.has(prop), `${jsFile} uses els.${prop} which is not registered in els`);
+    }
+  }
+});

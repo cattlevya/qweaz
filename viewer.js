@@ -29,6 +29,7 @@
     errorStateMessage: document.getElementById('errorStateMessage'),
     btnReloadViewer: document.getElementById('btnReloadViewer'),
     quizSheet: document.getElementById('quizSheet'),
+    docHeader: document.getElementById('docHeader'),
     docCourseName: document.getElementById('docCourseName'),
     docTitle: document.getElementById('docTitle'),
     docSummary: document.getElementById('docSummary'),
@@ -370,7 +371,7 @@
         saveAs: false
       })
       .finally(() => {
-        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
       });
   }
 
@@ -406,6 +407,7 @@
   }
 
   function getDocBounds(el) {
+    if (!el) return null;
     const rect = el.getBoundingClientRect();
     return {
       top: rect.top + window.scrollY,
@@ -453,7 +455,7 @@
 
     while (coveredUntil < chunkEndY - 0.5) {
       const desiredScrollY = Math.min(Math.max(0, Math.floor(coveredUntil)), maxScrollY);
-      window.scrollTo(0, desiredScrollY);
+      window.scrollTo({ top: desiredScrollY, left: 0, behavior: 'instant' });
       await nextAnimationFrames(2);
       await sleep(120);
 
@@ -471,7 +473,10 @@
       if (!canvas) {
         canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(viewportW * scaleX));
-        canvas.height = Math.max(1, Math.round((chunkEndY - chunkStartY) * scaleY));
+        canvas.height = Math.min(
+          MAX_CANVAS_PHYSICAL_HEIGHT,
+          Math.max(1, Math.round((chunkEndY - chunkStartY) * scaleY))
+        );
         ctx = canvas.getContext('2d');
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -552,17 +557,20 @@
         for (const pIdx of sortedPageIndices) {
           const groupCards = pageGroups.get(pIdx);
           const divider = els.questionsContainer.querySelector(`.page-divider[data-page-index="${pIdx}"]`);
-          const blocks = groupCards.map((c, idx) => {
-            const b = getDocBounds(c);
-            if (idx === 0 && divider) {
-              const db = getDocBounds(divider);
-              b.top = Math.min(b.top, db.top);
-            }
-            return {
-              top: Math.max(0, b.top - 8),
-              bottom: b.bottom + 8
-            };
-          });
+          const blocks = groupCards
+            .map((c, idx) => {
+              const b = getDocBounds(c);
+              if (!b) return null;
+              if (idx === 0 && divider) {
+                const db = getDocBounds(divider);
+                if (db) b.top = Math.min(b.top, db.top);
+              }
+              return {
+                top: Math.max(0, b.top - 8),
+                bottom: b.bottom + 8
+              };
+            })
+            .filter(Boolean);
           const subChunks = buildBlockChunks(blocks, maxLogicalHeight);
           subChunks.forEach((ch, idx) => {
             const suffix = subChunks.length > 1 ? `_Hal${pIdx + 1}_Part${idx + 1}` : `_Hal${pIdx + 1}`;
@@ -575,25 +583,28 @@
         }
       } else {
         const headerBounds = getDocBounds(els.docHeader);
-        const blocks = cards.map((card, idx) => {
-          const b = getDocBounds(card);
-          const pIdx = card.dataset.pageIndex;
-          const prevCard = idx > 0 ? cards[idx - 1] : null;
-          if (!prevCard || prevCard.dataset.pageIndex !== pIdx) {
-            const divider = els.questionsContainer.querySelector(`.page-divider[data-page-index="${pIdx}"]`);
-            if (divider) {
-              const db = getDocBounds(divider);
-              b.top = Math.min(b.top, db.top);
+        const blocks = cards
+          .map((card, idx) => {
+            const b = getDocBounds(card);
+            if (!b) return null;
+            const pIdx = card.dataset.pageIndex;
+            const prevCard = idx > 0 ? cards[idx - 1] : null;
+            if (!prevCard || prevCard.dataset.pageIndex !== pIdx) {
+              const divider = els.questionsContainer.querySelector(`.page-divider[data-page-index="${pIdx}"]`);
+              if (divider) {
+                const db = getDocBounds(divider);
+                if (db) b.top = Math.min(b.top, db.top);
+              }
             }
-          }
-          if (idx === 0) {
-            b.top = Math.min(b.top, headerBounds.top);
-          }
-          return {
-            top: Math.max(0, b.top - 8),
-            bottom: b.bottom + 8
-          };
-        });
+            if (idx === 0 && headerBounds) {
+              b.top = Math.min(b.top, headerBounds.top);
+            }
+            return {
+              top: Math.max(0, b.top - 8),
+              bottom: b.bottom + 8
+            };
+          })
+          .filter(Boolean);
 
         const chunks = buildBlockChunks(blocks, maxLogicalHeight);
         chunks.forEach((ch, idx) => {
@@ -617,12 +628,12 @@
 
       document.body.classList.remove('capturing-ss');
       document.title = originalTitle;
-      window.scrollTo(0, originalScrollY);
+      window.scrollTo({ top: originalScrollY, left: 0, behavior: 'instant' });
       showToast(`Selesai! ${savedCount} file PNG berhasil disimpan.`, 4500);
     } catch (err) {
       document.body.classList.remove('capturing-ss');
       document.title = originalTitle;
-      window.scrollTo(0, originalScrollY);
+      window.scrollTo({ top: originalScrollY, left: 0, behavior: 'instant' });
       showToast(`Gagal screenshot: ${err?.message || 'Error tidak diketahui'}`, 5000);
     } finally {
       isCapturing = false;

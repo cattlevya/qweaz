@@ -445,12 +445,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === 'BG_CAPTURE_VISIBLE_TAB') {
-    const windowId = sender?.tab?.windowId;
-    if (windowId === undefined) {
-      sendResponse({ ok: false, error: 'Window tab tidak ditemukan.' });
-      return false;
-    }
-    captureVisibleTabRateLimited(windowId)
+    Promise.resolve(sender?.tab?.windowId)
+      .then(async (winId) => {
+        if (winId !== undefined) return winId;
+        const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+        return tabs[0]?.windowId;
+      })
+      .then((windowId) => {
+        if (windowId === undefined) {
+          throw new Error('Window tab tidak ditemukan.');
+        }
+        return captureVisibleTabRateLimited(windowId);
+      })
       .then((res) => sendResponse(res))
       .catch((err) => sendResponse({ ok: false, error: err?.message || 'Gagal mengambil tangkapan layar.' }));
     return true;
