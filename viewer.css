@@ -331,8 +331,12 @@ input[type="checkbox"]:not(:disabled) {
 
 .main-container {
   margin-top: 16px;
-  background: var(--surface-panel);
-  border: 1px solid var(--border-subtle);
+  background:
+    radial-gradient(circle at 16% 18%, rgba(167, 243, 208, 0.42), transparent 44%),
+    radial-gradient(circle at 84% 24%, rgba(165, 180, 252, 0.44), transparent 46%),
+    radial-gradient(circle at 52% 80%, rgba(253, 215, 170, 0.36), transparent 48%),
+    #f5f7fc;
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 20px;
   padding: 18px;
 }
@@ -372,9 +376,10 @@ input[type="checkbox"]:not(:disabled) {
 }
 
 .doc-header {
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
+  background: linear-gradient(135deg, #ffffff 25%, #e6f1ff 68%, #e6f7ee 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: var(--radius-card);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
   padding: 18px 22px;
   margin-bottom: 16px;
 }
@@ -384,7 +389,7 @@ input[type="checkbox"]:not(:disabled) {
   font-size: 11px;
   font-weight: 600;
   color: #ffffff;
-  background: var(--chip-bg);
+  background: #3730a3;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
   margin-bottom: 8px;
@@ -409,19 +414,54 @@ input[type="checkbox"]:not(:disabled) {
 .page-divider {
   margin: 20px 0 10px;
   padding: 6px 14px;
-  background: #e2e8f0;
-  color: var(--ink);
+  background: #eef2ff;
+  color: #312e81;
+  border: 1px solid rgba(99, 102, 241, 0.22);
   font-size: 12px;
   font-weight: 700;
   border-radius: 10px;
 }
 
 .question-card {
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: var(--radius-card);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
   margin-bottom: 14px;
   break-inside: avoid;
+}
+
+/* Pastel card cycle matching the 4 reference card tints (WCAG AA checked) */
+.question-card:nth-of-type(4n + 1) {
+  background: linear-gradient(145deg, #ffffff 22%, #e6f7ee 100%);
+}
+
+.question-card:nth-of-type(4n + 1) .q-page-chip {
+  background: #0f766e;
+}
+
+.question-card:nth-of-type(4n + 2) {
+  background: linear-gradient(145deg, #ffffff 22%, #e6f1ff 100%);
+}
+
+.question-card:nth-of-type(4n + 2) .q-page-chip {
+  background: #1d4ed8;
+}
+
+.question-card:nth-of-type(4n + 3) {
+  background: linear-gradient(145deg, #ffffff 22%, #efeaff 100%);
+}
+
+.question-card:nth-of-type(4n + 3) .q-page-chip {
+  background: #5b21b6;
+}
+
+.question-card:nth-of-type(4n + 4) {
+  background: linear-gradient(145deg, #ffffff 22%, #fff1df 100%);
+}
+
+.question-card:nth-of-type(4n + 4) .q-page-chip {
+  background: #b45309;
 }
 
 .q-header {
@@ -431,7 +471,7 @@ input[type="checkbox"]:not(:disabled) {
   flex-wrap: wrap;
   gap: 8px;
   padding: 12px 18px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
 }
 
 .q-title-wrap {
@@ -469,9 +509,9 @@ input[type="checkbox"]:not(:disabled) {
   font-weight: 600;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
-  background: var(--surface-panel);
+  background: rgba(255, 255, 255, 0.82);
   color: var(--ink);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid rgba(148, 163, 184, 0.35);
 }
 
 .btn-copy-q {
@@ -582,7 +622,8 @@ input[type="checkbox"]:not(:disabled) {
   gap: 8px;
   padding: 6px 10px;
   border-radius: 8px;
-  background: var(--surface-panel);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   font-size: 13.5px;
 }
 
@@ -835,8 +876,11 @@ body.capturing-ss .main-container {
   }
 
   .question-card,
+  .question-card:nth-of-type(n),
   .doc-header {
+    background: #ffffff !important;
     border-color: #94a3b8;
+    box-shadow: none;
     break-inside: avoid;
   }
 }

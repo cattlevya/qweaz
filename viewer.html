@@ -34,21 +34,17 @@
             Ekspor &#9662;
           </button>
           <div id="exportMenu" class="dropdown-menu hidden" role="menu" aria-labelledby="btnExportMenu">
-            <button type="button" role="menuitem" data-export="copy-md">Salin Markdown (+ Prompt Input AI)</button>
-            <button type="button" role="menuitem" data-export="copy-md-plain">Salin Markdown (Soal Saja)</button>
+            <button type="button" role="menuitem" data-export="copy-md">Salin Markdown (+ Prompt AI)</button>
+            <button type="button" role="menuitem" data-export="dl-md">Unduh Markdown (+ Prompt AI)</button>
+            <hr>
             <button type="button" role="menuitem" data-export="copy-txt">Salin Teks Biasa</button>
+            <button type="button" role="menuitem" data-export="dl-txt">Unduh Teks Biasa (.txt)</button>
             <hr>
-            <button type="button" role="menuitem" data-export="dl-md">Unduh Markdown (+ Prompt Input AI) (.md)</button>
-            <button type="button" role="menuitem" data-export="dl-md-plain">Unduh Markdown (Soal Saja) (.md)</button>
-            <button type="button" role="menuitem" data-export="dl-txt">Unduh Teks (.txt)</button>
-            <button type="button" role="menuitem" data-export="dl-html">Unduh HTML Offline (.html)</button>
-            <button type="button" role="menuitem" data-export="dl-json">Unduh JSON (.json)</button>
-            <hr>
-            <button type="button" role="menuitem" data-export="ss-per-page">Unduh SS per Halaman (PNG)</button>
+            <button type="button" role="menuitem" data-export="print-pdf">Simpan PDF</button>
           </div>
         </div>
 
-        <button type="button" id="btnSsAll" class="btn btn-primary">Unduh SS (PNG)</button>
+        <button type="button" id="btnSsAll" class="btn btn-primary hidden">Unduh SS (PNG)</button>
       </div>
     </header>
 

@@ -181,8 +181,11 @@
       els.scanFeedback.textContent = 'Pemindaian dibatalkan.';
       els.scanFeedback.className = 'feedback-bar feedback-warn';
     } else if (scan.status === 'done') {
-      els.scanFeedback.textContent = scan.statusText || 'Selesai. Halaman gabungan telah dibuka.';
+      els.scanFeedback.textContent = scan.statusText || 'Selesai. Klik Buka Halaman Soal di bawah.';
       els.scanFeedback.className = 'feedback-bar feedback-info';
+      els.btnOpenLatest.textContent = scan.collectedCount
+        ? `Buka Halaman Soal (${scan.collectedCount} soal)`
+        : 'Buka Halaman Soal';
       els.btnOpenLatest.classList.remove('hidden');
     } else {
       els.scanFeedback.classList.add('hidden');
@@ -378,9 +381,9 @@
     if (stateRes?.ok) {
       if (stateRes.hasLatestScan) {
         els.btnOpenLatest.classList.remove('hidden');
-        if (stateRes.latestSummary?.totalQuestions) {
-          els.btnOpenLatest.textContent = `Buka hasil terakhir (${stateRes.latestSummary.totalQuestions} soal)`;
-        }
+        els.btnOpenLatest.textContent = stateRes.latestSummary?.totalQuestions
+          ? `Buka Halaman Soal (${stateRes.latestSummary.totalQuestions} soal)`
+          : 'Buka Halaman Soal';
       }
       if (stateRes.scan && stateRes.scan.status === 'running') {
         renderScanState(stateRes.scan);

@@ -158,10 +158,14 @@ async function finalizeScan(scanId, meta) {
     })
     .map(({ _order, ...rest }) => rest);
 
+  const autoAction = activeScan.scanId === scanId ? activeScan.autoAction : 'view';
+  const ssEnabled = autoAction === 'ss';
+
   const scanData = {
     meta: {
       ...(meta || {}),
-      totalQuestions: sortedQuestions.length
+      totalQuestions: sortedQuestions.length,
+      ssEnabled
     },
     questions: sortedQuestions,
     scannedAt: new Date().toLocaleString('id-ID')
@@ -170,18 +174,19 @@ async function finalizeScan(scanId, meta) {
   await chrome.storage.local.set({ eldiruLatestScan: scanData });
   scanBuffers.delete(scanId);
 
-  const autoAction = activeScan.scanId === scanId ? activeScan.autoAction : 'view';
   if (activeScan.scanId === scanId) {
     activeScan.status = 'done';
     activeScan.collectedCount = sortedQuestions.length;
-    activeScan.statusText = `Selesai! ${sortedQuestions.length} soal berhasil dikumpulkan.`;
+    activeScan.statusText = ssEnabled
+      ? 'Selesai. Membuka halaman untuk mengunduh screenshot...'
+      : `Selesai! ${sortedQuestions.length} soal siap dibuka.`;
     broadcastScanUpdate();
   }
 
-  const viewerUrl = chrome.runtime.getURL(
-    autoAction === 'ss' ? 'viewer.html?autoss=1' : 'viewer.html'
-  );
-  await chrome.tabs.create({ url: viewerUrl });
+  if (ssEnabled) {
+    const viewerUrl = chrome.runtime.getURL('viewer.html?autoss=1');
+    await chrome.tabs.create({ url: viewerUrl });
+  }
 }
 
 function captureVisibleTabRateLimited(windowId) {

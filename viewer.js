@@ -287,7 +287,16 @@
     els.docFooter.classList.toggle('hidden', parts.length === 0 && !meta?.sourceUrl);
   }
 
+  function syncSsButtonVisibility() {
+    const params = new URLSearchParams(window.location.search);
+    const ssEnabled = Boolean(scanData?.meta?.ssEnabled) || params.get('autoss') === '1';
+    els.btnSsAll.classList.toggle('hidden', !ssEnabled);
+    els.btnExportMenu.classList.toggle('btn-primary', !ssEnabled);
+    els.btnExportMenu.classList.toggle('btn-outline', ssEnabled);
+  }
+
   function renderQuestions() {
+    syncSsButtonVisibility();
     if (!scanData || !Array.isArray(scanData.questions) || scanData.questions.length === 0) {
       els.toolbarMeta.textContent = 'Belum ada data soal';
       els.docFooter.classList.add('hidden');
@@ -380,11 +389,7 @@
     if (action === 'copy-md') {
       const md = globalThis.EldiruUtils.formatAsMarkdown(filteredData, { ...opts, includeInputPrompt: true });
       await navigator.clipboard.writeText(md);
-      showToast('Markdown (+ Prompt Input AI) disalin ke clipboard.');
-    } else if (action === 'copy-md-plain') {
-      const md = globalThis.EldiruUtils.formatAsMarkdown(filteredData, { ...opts, includeInputPrompt: false });
-      await navigator.clipboard.writeText(md);
-      showToast('Daftar soal (Markdown) disalin ke clipboard.');
+      showToast('Markdown (+ Prompt AI) disalin ke clipboard.');
     } else if (action === 'copy-txt') {
       const txt = globalThis.EldiruUtils.formatAsPlainText(filteredData, opts);
       await navigator.clipboard.writeText(txt);
@@ -392,23 +397,11 @@
     } else if (action === 'dl-md') {
       const md = globalThis.EldiruUtils.formatAsMarkdown(filteredData, { ...opts, includeInputPrompt: true });
       await downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), `${baseName}.md`);
-      showToast(`File ${baseName}.md (+ Prompt Input AI) berhasil diunduh.`);
-    } else if (action === 'dl-md-plain') {
-      const md = globalThis.EldiruUtils.formatAsMarkdown(filteredData, { ...opts, includeInputPrompt: false });
-      await downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), `${baseName}.md`);
-      showToast(`File ${baseName}.md berhasil diunduh.`);
+      showToast(`File ${baseName}.md (+ Prompt AI) berhasil diunduh.`);
     } else if (action === 'dl-txt') {
       const txt = globalThis.EldiruUtils.formatAsPlainText(filteredData, opts);
       await downloadBlob(new Blob([txt], { type: 'text/plain;charset=utf-8' }), `${baseName}.txt`);
       showToast(`File ${baseName}.txt berhasil diunduh.`);
-    } else if (action === 'dl-html') {
-      const html = globalThis.EldiruUtils.formatAsStandaloneHtml(filteredData, opts);
-      await downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), `${baseName}.html`);
-      showToast(`File ${baseName}.html berhasil diunduh.`);
-    } else if (action === 'dl-json') {
-      const json = JSON.stringify(filteredData, null, 2);
-      await downloadBlob(new Blob([json], { type: 'application/json;charset=utf-8' }), `${baseName}.json`);
-      showToast(`File ${baseName}.json berhasil diunduh.`);
     }
   }
 
@@ -720,8 +713,8 @@
       const btn = e.target.closest('button[data-export]');
       if (!btn) return;
       setExportMenuOpen(false, false);
-      if (btn.dataset.export === 'ss-per-page') {
-        captureRegionToPngs('per-page');
+      if (btn.dataset.export === 'print-pdf') {
+        window.print();
         return;
       }
       handleExport(btn.dataset.export).catch((err) => {

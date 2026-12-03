@@ -60,7 +60,10 @@ input[type="checkbox"]:not(:disabled) {
 
 /* Single frosted frame matching reference shell (R-10) */
 .popup-shell {
-  background: rgba(255, 255, 255, 0.88);
+  background:
+    radial-gradient(circle at 20% 25%, rgba(167, 243, 208, 0.25), transparent 55%),
+    radial-gradient(circle at 82% 75%, rgba(165, 180, 252, 0.28), transparent 55%),
+    rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(14px);
   border: 1.5px solid rgba(255, 255, 255, 0.95);
   border-radius: var(--radius-shell);
@@ -199,7 +202,7 @@ input[type="checkbox"]:not(:disabled) {
 }
 
 .feature-card {
-  background: linear-gradient(145deg, #ffffff 42%, #e8f5f0 100%);
+  background: linear-gradient(145deg, #ffffff 18%, #e6f7ee 62%, #e6f1ff 100%);
   border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: var(--radius-card);
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
@@ -207,7 +210,19 @@ input[type="checkbox"]:not(:disabled) {
 }
 
 .feature-card-input {
-  background: linear-gradient(145deg, #ffffff 42%, #eceefe 100%);
+  background: linear-gradient(145deg, #ffffff 18%, #efeaff 62%, #fff1df 100%);
+}
+
+#captureCountChip {
+  background: #0f766e;
+}
+
+#inputCountChip {
+  background: #5b21b6;
+}
+
+#quizModeChip {
+  background: #3730a3;
 }
 
 .card-head {
@@ -442,14 +457,14 @@ input[type="checkbox"]:not(:disabled) {
 
 .btn-text {
   width: 100%;
-  min-height: 36px;
-  padding: 6px 12px;
+  min-height: 42px;
+  padding: 8px 14px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.8);
+  border: 1.5px solid #18181b;
+  background: rgba(255, 255, 255, 0.92);
   color: var(--ink);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
