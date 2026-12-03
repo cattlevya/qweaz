@@ -1,8 +1,8 @@
 # Qweaz: Eldiru Quiz Capture & List
 
-Ekstensi browser Manifest V3 (Google Chrome, Microsoft Edge, dan Brave) untuk mengambil seluruh halaman soal quiz **Eldiru Unsoed** (Moodle) menjadi satu tampilan gabungan, mengunduh tangkapan layar penuh (PNG) atau PDF, mengekspor daftar soal ke Markdown/JSON/HTML, serta mengisi jawaban secara otomatis melalui tab **Input**.
+Ekstensi browser Manifest V3 (Google Chrome, Microsoft Edge, dan Brave) untuk mengambil seluruh halaman soal quiz **Eldiru Unsoed** (Moodle) menjadi satu tampilan gabungan, menyimpan dokumen ke PDF yang rapi, menyalin daftar soal ke Markdown/Teks, serta mengisi jawaban secara otomatis melalui tab **Input**.
 
-Dirancang agar Anda tidak perlu membuka halaman dan melakukan screenshot satu per satu, baik pada pengaturan 1 soal per halaman, 10 soal per halaman, maupun mode review.
+Dirancang agar Anda tidak perlu membuka halaman satu per satu, baik pada pengaturan 1 soal per halaman, 10 soal per halaman, maupun mode review.
 
 ---
 
@@ -10,13 +10,13 @@ Dirancang agar Anda tidak perlu membuka halaman dan melakukan screenshot satu pe
 
 ### Popup Kontrol (Ambil & Input)
 
-| Tab Ambil (Capture & SS) | Tab Input (Auto-Fill Jawaban) |
+| Tab Ambil (Capture) | Tab Input (Auto-Fill Jawaban) |
 | :---: | :---: |
 | ![Popup Tab Ambil](docs/screenshots/popup-capture.png) | ![Popup Tab Input](docs/screenshots/popup-input.png) |
 
 ### Halaman Gabungan (Viewer)
 
-**Mode Penuh** (siap untuk Unduh SS PNG atau Simpan PDF):
+**Mode Penuh** (siap untuk Simpan PDF atau ekspor):
 
 ![Viewer Mode Penuh](docs/screenshots/viewer-full.png)
 
@@ -31,11 +31,10 @@ Dirancang agar Anda tidak perlu membuka halaman dan melakukan screenshot satu pe
 - **Ambil Seluruh Halaman Otomatis**
   - Mengumpulkan semua soal pada `attempt.php`, `review.php`, dan `summary.php` lengkap dengan gambar secara offline (Base64 hingga 8 MB per gambar).
   - Mendukung layout 1 soal per halaman, 5/10/N soal per halaman, maupun `showall=1` saat review, serta mendeteksi soal terkunci pada kuis bertipe *Sequential*.
-  - Setelah pemindaian selesai, tombol cepat **Copy MD** dan **Lihat Detail** langsung muncul di popup agar Anda bisa langsung menyalin Markdown (+ Prompt AI) ke clipboard tanpa harus membuka halaman detail terlebih dahulu. Jika opsi **Unduh screenshot semua soal (PNG)** dicentang sebelum memindai, halaman detail langsung dibuka untuk mengunduh PNG penuh dan tombol **Unduh SS (PNG)** diaktifkan.
-- **Screenshot Penuh PNG & Simpan PDF**
-  - **Unduh SS (PNG)** (tampil bila checkbox screenshot dicentang dari popup): auto-scroll seluruh halaman gabungan dan menyusun hasilnya ke file PNG beresolusi tajam (menyesuaikan DPI scaling Windows 100%, 125%, 150%).
-  - **Pemecahan Cerdas**: jika total tinggi halaman melebihi batas kanvas browser (14.000 px), hasil otomatis dipecah tepat di batas antar kartu soal sehingga tidak ada soal yang terpotong di tengah.
-  - Tersedia juga **Simpan PDF** (`window.print()`) pada topbar dan menu **Ekspor**.
+  - Setelah pemindaian selesai, tombol cepat **Copy MD** dan **Lihat Detail** langsung muncul di popup agar Anda bisa langsung menyalin Markdown (+ Prompt AI) ke clipboard tanpa harus membuka halaman detail terlebih dahulu.
+- **Simpan PDF Cetak Rapi**
+  - Tersedia tombol **Simpan PDF** (`window.print()`) pada topbar viewer dan menu **Ekspor**.
+  - Tata letak cetak A4 diformat khusus agar setiap kartu soal, tabel menjodohkan, pilihan ganda, gambar, dan kotak jawaban esai tercetak utuh tanpa terpotong di tengah halaman.
 - **Viewer Gabungan & Ekspor 3 Format**
   - Beralih cepat antara mode **Penuh** dan **Ringkas**.
   - Pencarian real-time berdasarkan teks soal, pilihan jawaban, atau nomor soal, plus tombol **Salin** per soal.
@@ -101,11 +100,10 @@ git clone https://github.com/cattlevya/qweaz.git
 
 ## Cara Penggunaan
 
-### A. Ambil Semua Soal, Screenshot PNG, atau Simpan PDF
+### A. Ambil Semua Soal atau Simpan PDF
 1. Buka halaman quiz di Eldiru (`attempt.php`, `review.php`, atau `summary.php`).
 2. Klik ikon **Qweaz** di toolbar browser.
-3. Centang **Unduh screenshot semua soal (PNG)** bila ingin mengunduh gambar PNG penuh setelah pemindaian, atau biarkan tidak dicentang untuk membuka viewer secara manual lewat tombol.
-4. Klik **Ambil Semua Soal**. Setelah selesai, klik **Copy MD** untuk langsung menyalin Markdown, atau klik **Lihat Detail** untuk masuk ke tampilan gabungan.
+3. Klik **Ambil Semua Soal**. Setelah selesai, klik **Copy MD** untuk langsung menyalin Markdown, atau klik **Lihat Detail** untuk masuk ke tampilan gabungan dan menekan **Simpan PDF**.
 
 ### B. Alur Ekspor Markdown ke AI lalu Mode Input
 1. Setelah pemindaian selesai di popup, klik **Copy MD** (atau buka **Lihat Detail** lalu pilih menu **Ekspor** > **Salin Markdown (+ Prompt AI)**).
@@ -121,10 +119,10 @@ git clone https://github.com/cattlevya/qweaz.git
 ```text
 qweaz/
 ├── manifest.json         # Konfigurasi Manifest V3
-├── background.js         # Service worker: orkestrasi scan, auto-fill, dan captureVisibleTab
+├── background.js         # Service worker: orkestrasi scan dan auto-fill lintas halaman
 ├── content.js            # Content script: ekstraksi halaman quiz, inlining gambar, pengisian form
 ├── popup.html/css/js     # Antarmuka popup (tab Ambil & Input)
-├── viewer.html/css/js    # Halaman gabungan soal, filter, ekspor, dan mesin stitching PNG
+├── viewer.html/css/js    # Halaman gabungan soal, pencarian, cetak PDF, dan ekspor Markdown/Teks
 ├── lib/
 │   └── parser-utils.js   # Parser halaman Moodle, sanitasi HTML, formatter ekspor, auto-fill DOM
 ├── icons/                # Ikon ekstensi (16px, 48px, 128px)

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Eldiru Quiz Capture & List",
   "version": "1.0.0",
-  "description": "Kumpulkan semua halaman soal quiz Eldiru / Moodle menjadi satu halaman gabungan untuk screenshot penuh (PNG), PDF, atau ekspor daftar soal.",
+  "description": "Kumpulkan semua halaman soal quiz Eldiru / Moodle menjadi satu halaman gabungan untuk ekspor PDF, Markdown (+ Prompt AI), dan Mode Input otomatis.",
   "permissions": [
     "activeTab",
     "scripting",

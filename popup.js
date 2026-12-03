@@ -26,7 +26,6 @@
     statusStats: document.getElementById('statusStats'),
     quizModeChip: document.getElementById('quizModeChip'),
     captureCountChip: document.getElementById('captureCountChip'),
-    optDownloadSs: document.getElementById('optDownloadSs'),
     sequentialNotice: document.getElementById('sequentialNotice'),
     lockedCountText: document.getElementById('lockedCountText'),
     progressCard: document.getElementById('progressCard'),
@@ -244,9 +243,6 @@
       ]);
       const prefs = stored?.eldiruPopupPrefs;
       if (prefs) {
-        if (typeof prefs.downloadSs === 'boolean') {
-          els.optDownloadSs.checked = prefs.downloadSs;
-        }
         if (typeof prefs.autoAdvance === 'boolean') {
           els.optAutoAdvance.checked = prefs.autoAdvance;
         }
@@ -265,7 +261,6 @@
   function savePreferences() {
     chrome.storage.local.set({
       eldiruPopupPrefs: {
-        downloadSs: els.optDownloadSs.checked,
         autoAdvance: els.optAutoAdvance.checked
       }
     }).catch(() => {});
@@ -278,11 +273,10 @@
     els.scanFeedback.classList.add('hidden');
     setScanButtonState(true);
 
-    const autoAction = els.optDownloadSs.checked ? 'ss' : 'view';
     const res = await chrome.runtime.sendMessage({
       type: 'BG_START_SCAN',
       tabId: activeTabId,
-      autoAction,
+      autoAction: 'view',
       options: {
         includeImages: true,
         useShowAllOnReview: true,
@@ -369,7 +363,6 @@
     els.tabCaptureBtn.addEventListener('keydown', handleTabKeydown);
     els.tabInputBtn.addEventListener('keydown', handleTabKeydown);
 
-    els.optDownloadSs.addEventListener('change', savePreferences);
     els.optAutoAdvance.addEventListener('change', savePreferences);
 
     els.inputAnswersText.addEventListener('input', () => {

@@ -1,9 +1,7 @@
 /**
  * Background Service Worker (MV3) for Eldiru Quiz Capture & List.
- * Coordinates script injection, scan state/buffering, storage persistence, and rate-limited tab screenshots.
+ * Coordinates script injection, scan state/buffering, storage persistence, and multi-page auto-fill.
  */
-
-const MIN_CAPTURE_INTERVAL_MS = 580;
 
 let activeScan = {
   scanId: null,
@@ -18,8 +16,6 @@ let activeScan = {
 };
 
 const scanBuffers = new Map();
-let lastCaptureAt = 0;
-let captureQueue = Promise.resolve();
 
 let activeFill = {
   fillId: null,
@@ -158,14 +154,10 @@ async function finalizeScan(scanId, meta) {
     })
     .map(({ _order, ...rest }) => rest);
 
-  const autoAction = activeScan.scanId === scanId ? activeScan.autoAction : 'view';
-  const ssEnabled = autoAction === 'ss';
-
   const scanData = {
     meta: {
       ...(meta || {}),
-      totalQuestions: sortedQuestions.length,
-      ssEnabled
+      totalQuestions: sortedQuestions.length
     },
     questions: sortedQuestions,
     scannedAt: new Date().toLocaleString('id-ID')
@@ -177,44 +169,9 @@ async function finalizeScan(scanId, meta) {
   if (activeScan.scanId === scanId) {
     activeScan.status = 'done';
     activeScan.collectedCount = sortedQuestions.length;
-    activeScan.statusText = ssEnabled
-      ? 'Selesai. Membuka halaman untuk mengunduh screenshot...'
-      : `Selesai! ${sortedQuestions.length} soal siap dibuka.`;
+    activeScan.statusText = `Selesai! ${sortedQuestions.length} soal siap disalin atau dilihat.`;
     broadcastScanUpdate();
   }
-
-  if (ssEnabled) {
-    const viewerUrl = chrome.runtime.getURL('viewer.html?autoss=1');
-    await chrome.tabs.create({ url: viewerUrl });
-  }
-}
-
-function captureVisibleTabRateLimited(windowId) {
-  const task = captureQueue.then(async () => {
-    const now = Date.now();
-    const waitMs = Math.max(0, MIN_CAPTURE_INTERVAL_MS - (now - lastCaptureAt));
-    if (waitMs > 0) {
-      await sleep(waitMs);
-    }
-
-    try {
-      lastCaptureAt = Date.now();
-      const dataUrl = await chrome.tabs.captureVisibleTab(windowId, { format: 'png' });
-      return { ok: true, dataUrl };
-    } catch (err) {
-      const msg = String(err?.message || err || '');
-      if (msg.toLowerCase().includes('quota') || msg.includes('MAX_CAPTURE_VISIBLE_TAB')) {
-        await sleep(750);
-        lastCaptureAt = Date.now();
-        const dataUrl = await chrome.tabs.captureVisibleTab(windowId, { format: 'png' });
-        return { ok: true, dataUrl };
-      }
-      throw err;
-    }
-  });
-
-  captureQueue = task.catch(() => {});
-  return task;
 }
 
 async function processCurrentFillPage(fillId) {
@@ -437,28 +394,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === 'BG_OPEN_VIEWER') {
-    const viewerUrl = chrome.runtime.getURL(message.autoSs ? 'viewer.html?autoss=1' : 'viewer.html');
+    const viewerUrl = chrome.runtime.getURL('viewer.html');
     chrome.tabs.create({ url: viewerUrl })
       .then(() => sendResponse({ ok: true }))
       .catch((err) => sendResponse({ ok: false, error: err?.message }));
-    return true;
-  }
-
-  if (message.type === 'BG_CAPTURE_VISIBLE_TAB') {
-    Promise.resolve(sender?.tab?.windowId)
-      .then(async (winId) => {
-        if (winId !== undefined) return winId;
-        const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-        return tabs[0]?.windowId;
-      })
-      .then((windowId) => {
-        if (windowId === undefined) {
-          throw new Error('Window tab tidak ditemukan.');
-        }
-        return captureVisibleTabRateLimited(windowId);
-      })
-      .then((res) => sendResponse(res))
-      .catch((err) => sendResponse({ ok: false, error: err?.message || 'Gagal mengambil tangkapan layar.' }));
     return true;
   }
 

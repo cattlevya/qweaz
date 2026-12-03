@@ -1,18 +1,13 @@
 (function () {
   'use strict';
 
-  // Chromium software canvas height cap prevents blank exports on very tall quizzes
-  const MAX_CANVAS_PHYSICAL_HEIGHT = 14000;
-
   let scanData = null;
   let viewMode = 'full';
   let searchQuery = '';
-  let isCapturing = false;
 
   const els = {
     toolbarTitle: document.getElementById('toolbarTitle'),
     toolbarMeta: document.getElementById('toolbarMeta'),
-    btnSsAll: document.getElementById('btnSsAll'),
     btnPrintPdf: document.getElementById('btnPrintPdf'),
     btnExportMenu: document.getElementById('btnExportMenu'),
     exportMenu: document.getElementById('exportMenu'),
@@ -51,48 +46,7 @@
     }
   }
 
-  function sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
-
-  function nextAnimationFrames(count = 2) {
-    return new Promise((resolve) => {
-      let remaining = count;
-      const step = () => {
-        remaining -= 1;
-        if (remaining <= 0) resolve();
-        else requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
-  }
-
-  function loadImage(src) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('Gagal memuat gambar screenshot'));
-      img.src = src;
-    });
-  }
-
-  async function waitForDocumentImages() {
-    const imgs = Array.from(els.questionsContainer.querySelectorAll('img'));
-    await Promise.all(
-      imgs.map((img) => {
-        if (img.complete) return Promise.resolve();
-        return new Promise((resolve) => {
-          const done = () => resolve();
-          img.addEventListener('load', done, { once: true });
-          img.addEventListener('error', done, { once: true });
-          setTimeout(done, 4000);
-        });
-      })
-    );
-  }
-
   function setToolbarActionsEnabled(enabled) {
-    els.btnSsAll.disabled = !enabled;
     els.btnPrintPdf.disabled = !enabled;
     els.btnExportMenu.disabled = !enabled;
   }
@@ -288,16 +242,7 @@
     els.docFooter.classList.toggle('hidden', parts.length === 0 && !meta?.sourceUrl);
   }
 
-  function syncSsButtonVisibility() {
-    const params = new URLSearchParams(window.location.search);
-    const ssEnabled = Boolean(scanData?.meta?.ssEnabled) || params.get('autoss') === '1';
-    els.btnSsAll.classList.toggle('hidden', !ssEnabled);
-    els.btnExportMenu.classList.toggle('btn-primary', !ssEnabled);
-    els.btnExportMenu.classList.toggle('btn-outline', ssEnabled);
-  }
-
   function renderQuestions() {
-    syncSsButtonVisibility();
     if (!scanData || !Array.isArray(scanData.questions) || scanData.questions.length === 0) {
       els.toolbarMeta.textContent = 'Belum ada data soal';
       els.docFooter.classList.add('hidden');
@@ -406,238 +351,34 @@
     }
   }
 
-  function getDocBounds(el) {
-    if (!el) return null;
-    const rect = el.getBoundingClientRect();
-    return {
-      top: rect.top + window.scrollY,
-      bottom: rect.bottom + window.scrollY
-    };
+  function expandTextareasForPrint() {
+    const areas = els.questionsContainer.querySelectorAll('textarea');
+    for (const ta of areas) {
+      if (ta.dataset.origHeight === undefined) {
+        ta.dataset.origHeight = ta.style.height || '';
+      }
+      ta.style.height = 'auto';
+      ta.style.height = `${Math.max(ta.scrollHeight + 6, 48)}px`;
+    }
   }
 
-  function buildBlockChunks(blocks, maxLogicalHeight) {
-    const chunks = [];
-    let currentStart = null;
-    let currentEnd = null;
-
-    for (const block of blocks) {
-      if (currentStart === null) {
-        currentStart = block.top;
-        currentEnd = block.bottom;
-        continue;
-      }
-
-      const candidateHeight = block.bottom - currentStart;
-      if (candidateHeight <= maxLogicalHeight) {
-        currentEnd = Math.max(currentEnd, block.bottom);
-      } else {
-        chunks.push({ startY: currentStart, endY: currentEnd });
-        currentStart = block.top;
-        currentEnd = block.bottom;
+  function restoreTextareasAfterPrint() {
+    const areas = els.questionsContainer.querySelectorAll('textarea');
+    for (const ta of areas) {
+      if (ta.dataset.origHeight !== undefined) {
+        ta.style.height = ta.dataset.origHeight;
+        delete ta.dataset.origHeight;
       }
     }
-
-    if (currentStart !== null) {
-      chunks.push({ startY: currentStart, endY: currentEnd });
-    }
-
-    return chunks;
   }
 
-  async function captureChunkToPngBlob(chunkStartY, chunkEndY) {
-    const viewportW = window.innerWidth;
-    const viewportH = window.innerHeight;
-    const maxScrollY = Math.max(0, document.documentElement.scrollHeight - viewportH);
-
-    let canvas = null;
-    let ctx = null;
-    let coveredUntil = chunkStartY;
-
-    while (coveredUntil < chunkEndY - 0.5) {
-      const desiredScrollY = Math.min(Math.max(0, Math.floor(coveredUntil)), maxScrollY);
-      window.scrollTo({ top: desiredScrollY, left: 0, behavior: 'instant' });
-      await nextAnimationFrames(2);
-      await sleep(120);
-
-      const actualScrollY = window.scrollY;
-      const capRes = await chrome.runtime.sendMessage({ type: 'BG_CAPTURE_VISIBLE_TAB' });
-      if (!capRes?.ok || !capRes.dataUrl) {
-        throw new Error(capRes?.error || 'Gagal menangkap tab layar.');
-      }
-
-      const img = await loadImage(capRes.dataUrl);
-      // Measure actual pixel scale from captureVisibleTab output so Windows DPI scaling stays aligned
-      const scaleX = img.naturalWidth / viewportW;
-      const scaleY = img.naturalHeight / viewportH;
-
-      if (!canvas) {
-        canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(viewportW * scaleX));
-        canvas.height = Math.min(
-          MAX_CANVAS_PHYSICAL_HEIGHT,
-          Math.max(1, Math.round((chunkEndY - chunkStartY) * scaleY))
-        );
-        ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-
-      const visTop = Math.max(coveredUntil, actualScrollY);
-      const visBottom = Math.min(chunkEndY, actualScrollY + viewportH);
-
-      if (visBottom <= visTop + 0.5) {
-        break;
-      }
-
-      const srcY = Math.max(0, (visTop - actualScrollY) * scaleY);
-      const srcH = Math.min(img.naturalHeight - srcY, (visBottom - visTop) * scaleY);
-      const destY = Math.max(0, (visTop - chunkStartY) * scaleY);
-
-      if (srcH > 0) {
-        ctx.drawImage(
-          img,
-          0,
-          srcY,
-          img.naturalWidth,
-          srcH,
-          0,
-          destY,
-          canvas.width,
-          srcH
-        );
-      }
-
-      coveredUntil = visBottom;
-    }
-
-    if (!canvas) {
-      throw new Error('Tidak ada area yang berhasil ditangkap.');
-    }
-
-    return new Promise((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error('Gagal mengonversi canvas ke PNG.'));
-      }, 'image/png');
+  function triggerPrintPdf() {
+    expandTextareasForPrint();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        window.print();
+      });
     });
-  }
-
-  async function captureRegionToPngs(mode) {
-    if (isCapturing) return;
-    const cards = Array.from(els.questionsContainer.querySelectorAll('.question-card'));
-    if (cards.length === 0) {
-      showToast('Tidak ada soal yang tampil untuk di-screenshot.');
-      return;
-    }
-
-    isCapturing = true;
-    const originalTitle = document.title;
-    const originalScrollY = window.scrollY;
-    const baseName = globalThis.EldiruUtils.slugifyFilename(scanData?.meta?.quizTitle || 'eldiru-quiz');
-
-    try {
-      await waitForDocumentImages();
-      document.body.classList.add('capturing-ss');
-      await nextAnimationFrames(2);
-
-      const dprEstimate = Math.max(window.devicePixelRatio || 1, 1);
-      const maxLogicalHeight = Math.floor(MAX_CANVAS_PHYSICAL_HEIGHT / dprEstimate);
-
-      const jobs = [];
-
-      if (mode === 'per-page') {
-        const pageGroups = new Map();
-        for (const card of cards) {
-          const pIdx = Number(card.dataset.pageIndex || 0);
-          if (!pageGroups.has(pIdx)) pageGroups.set(pIdx, []);
-          pageGroups.get(pIdx).push(card);
-        }
-
-        const sortedPageIndices = Array.from(pageGroups.keys()).sort((a, b) => a - b);
-        for (const pIdx of sortedPageIndices) {
-          const groupCards = pageGroups.get(pIdx);
-          const divider = els.questionsContainer.querySelector(`.page-divider[data-page-index="${pIdx}"]`);
-          const blocks = groupCards
-            .map((c, idx) => {
-              const b = getDocBounds(c);
-              if (!b) return null;
-              if (idx === 0 && divider) {
-                const db = getDocBounds(divider);
-                if (db) b.top = Math.min(b.top, db.top);
-              }
-              return {
-                top: Math.max(0, b.top - 8),
-                bottom: b.bottom + 8
-              };
-            })
-            .filter(Boolean);
-          const subChunks = buildBlockChunks(blocks, maxLogicalHeight);
-          subChunks.forEach((ch, idx) => {
-            const suffix = subChunks.length > 1 ? `_Hal${pIdx + 1}_Part${idx + 1}` : `_Hal${pIdx + 1}`;
-            jobs.push({
-              filename: `${baseName}${suffix}.png`,
-              startY: ch.startY,
-              endY: ch.endY
-            });
-          });
-        }
-      } else {
-        const headerBounds = getDocBounds(els.docHeader);
-        const blocks = cards
-          .map((card, idx) => {
-            const b = getDocBounds(card);
-            if (!b) return null;
-            const pIdx = card.dataset.pageIndex;
-            const prevCard = idx > 0 ? cards[idx - 1] : null;
-            if (!prevCard || prevCard.dataset.pageIndex !== pIdx) {
-              const divider = els.questionsContainer.querySelector(`.page-divider[data-page-index="${pIdx}"]`);
-              if (divider) {
-                const db = getDocBounds(divider);
-                if (db) b.top = Math.min(b.top, db.top);
-              }
-            }
-            if (idx === 0 && headerBounds) {
-              b.top = Math.min(b.top, headerBounds.top);
-            }
-            return {
-              top: Math.max(0, b.top - 8),
-              bottom: b.bottom + 8
-            };
-          })
-          .filter(Boolean);
-
-        const chunks = buildBlockChunks(blocks, maxLogicalHeight);
-        chunks.forEach((ch, idx) => {
-          const suffix = chunks.length > 1 ? `_Part${idx + 1}` : '';
-          jobs.push({
-            filename: `${baseName}${suffix}.png`,
-            startY: ch.startY,
-            endY: ch.endY
-          });
-        });
-      }
-
-      let savedCount = 0;
-      for (let i = 0; i < jobs.length; i += 1) {
-        const job = jobs[i];
-        document.title = `[SS ${i + 1}/${jobs.length}] ${originalTitle}`;
-        const blob = await captureChunkToPngBlob(job.startY, job.endY);
-        await downloadBlob(blob, job.filename);
-        savedCount += 1;
-      }
-
-      document.body.classList.remove('capturing-ss');
-      document.title = originalTitle;
-      window.scrollTo({ top: originalScrollY, left: 0, behavior: 'instant' });
-      showToast(`Selesai! ${savedCount} file PNG berhasil disimpan.`, 4500);
-    } catch (err) {
-      document.body.classList.remove('capturing-ss');
-      document.title = originalTitle;
-      window.scrollTo({ top: originalScrollY, left: 0, behavior: 'instant' });
-      showToast(`Gagal screenshot: ${err?.message || 'Error tidak diketahui'}`, 5000);
-    } finally {
-      isCapturing = false;
-    }
   }
 
   function setExportMenuOpen(open, returnFocus = false) {
@@ -681,9 +422,10 @@
       document.body.classList.toggle('compact-mode', els.chkCompact.checked);
     });
 
-    els.btnSsAll.addEventListener('click', () => captureRegionToPngs('all'));
-    els.btnPrintPdf.addEventListener('click', () => window.print());
+    els.btnPrintPdf.addEventListener('click', triggerPrintPdf);
     els.btnReloadViewer.addEventListener('click', () => loadStoredScan());
+    window.addEventListener('beforeprint', expandTextareasForPrint);
+    window.addEventListener('afterprint', restoreTextareasAfterPrint);
 
     els.btnExportMenu.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -725,7 +467,7 @@
       if (!btn) return;
       setExportMenuOpen(false, false);
       if (btn.dataset.export === 'print-pdf') {
-        window.print();
+        triggerPrintPdf();
         return;
       }
       handleExport(btn.dataset.export).catch((err) => {
@@ -740,14 +482,6 @@
       const stored = await chrome.storage.local.get(['eldiruLatestScan']);
       scanData = stored?.eldiruLatestScan || null;
       renderQuestions();
-
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('autoss') === '1' && scanData?.questions?.length > 0) {
-        showToast('Menyiapkan screenshot otomatis semua soal...', 1200);
-        await waitForDocumentImages();
-        await sleep(400);
-        captureRegionToPngs('all');
-      }
     } catch (err) {
       showViewState('error', err?.message || 'Gagal membaca data tersimpan dari browser.');
     }
