@@ -1,6 +1,6 @@
 # Qweaz: Eldiru Quiz Capture & List
 
-Ekstensi browser Manifest V3 (Google Chrome, Microsoft Edge, dan Brave) untuk mengumpulkan seluruh halaman soal quiz **Eldiru Unsoed** (Moodle) menjadi satu tampilan gabungan, mengambil tangkapan layar penuh (PNG) atau PDF, mengekspor daftar soal ke Markdown/JSON/HTML, serta mengisi jawaban secara otomatis melalui **Mode Input**.
+Ekstensi browser Manifest V3 (Google Chrome, Microsoft Edge, dan Brave) untuk mengambil seluruh halaman soal quiz **Eldiru Unsoed** (Moodle) menjadi satu tampilan gabungan, mengunduh tangkapan layar penuh (PNG) atau PDF, mengekspor daftar soal ke Markdown/JSON/HTML, serta mengisi jawaban secara otomatis melalui tab **Input**.
 
 Dirancang agar Anda tidak perlu membuka halaman dan melakukan screenshot satu per satu, baik pada pengaturan 1 soal per halaman, 10 soal per halaman, maupun mode review.
 
@@ -8,41 +8,40 @@ Dirancang agar Anda tidak perlu membuka halaman dan melakukan screenshot satu pe
 
 ## Tampilan Ekstensi
 
-### Popup Kontrol (Capture & Mode Input)
+### Popup Kontrol (Ambil & Input)
 
-| Mode Capture & Screenshot | Mode Input (Auto-Fill Jawaban) |
+| Tab Ambil (Capture & SS) | Tab Input (Auto-Fill Jawaban) |
 | :---: | :---: |
-| ![Popup Mode Capture](docs/screenshots/popup-capture.png) | ![Popup Mode Input](docs/screenshots/popup-input.png) |
+| ![Popup Tab Ambil](docs/screenshots/popup-capture.png) | ![Popup Tab Input](docs/screenshots/popup-input.png) |
 
 ### Halaman Gabungan (Viewer)
 
-**Mode Kartu Penuh** (siap untuk SS penuh PNG atau Simpan PDF):
+**Mode Penuh** (siap untuk Unduh SS PNG atau Simpan PDF):
 
-![Viewer Mode Kartu Penuh](docs/screenshots/viewer-full.png)
+![Viewer Mode Penuh](docs/screenshots/viewer-full.png)
 
-**Mode Daftar Ringkas** (untuk membaca cepat, mencari soal, atau menyalin per nomor):
+**Mode Ringkas** (untuk membaca cepat, mencari soal, atau menyalin per nomor):
 
-![Viewer Mode Daftar Ringkas](docs/screenshots/viewer-list.png)
+![Viewer Mode Ringkas](docs/screenshots/viewer-list.png)
 
 ---
 
 ## Fitur Utama
 
-- **Pemindaian Multi-Halaman Otomatis**
-  - Mengumpulkan seluruh soal pada `attempt.php`, `review.php`, dan `summary.php`.
-  - Mendukung layout 1 soal per halaman, 5/10/N soal per halaman, atau mode `showall=1` saat review.
-  - Menyediakan filter rentang halaman (`Dari hal.` sampai `Sampai hal.`), pengaturan jeda muat, serta deteksi soal terkunci pada kuis bertipe *Sequential*.
+- **Ambil Seluruh Halaman Otomatis**
+  - Mengumpulkan semua soal pada `attempt.php`, `review.php`, dan `summary.php` lengkap dengan gambar secara offline (Base64 hingga 8 MB per gambar).
+  - Mendukung layout 1 soal per halaman, 5/10/N soal per halaman, maupun `showall=1` saat review, serta mendeteksi soal terkunci pada kuis bertipe *Sequential*.
+  - Cukup centang **Unduh screenshot semua soal (PNG)** bila ingin langsung menyimpan gambar PNG penuh setelah pemindaian selesai.
 - **Screenshot Penuh PNG & Simpan PDF**
-  - **SS Semua (PNG)**: auto-scroll seluruh halaman gabungan dan menyusun hasilnya ke file PNG beresolusi tajam (menyesuaikan DPI scaling Windows 100%, 125%, 150%).
+  - **Unduh SS (PNG)**: auto-scroll seluruh halaman gabungan dan menyusun hasilnya ke file PNG beresolusi tajam (menyesuaikan DPI scaling Windows 100%, 125%, 150%).
   - **Pemecahan Cerdas**: jika total tinggi halaman melebihi batas kanvas browser (14.000 px), hasil otomatis dipecah tepat di batas antar kartu soal sehingga tidak ada soal yang terpotong di tengah.
-  - **SS per Halaman** dan **Simpan PDF** (`window.print()`) dengan tampilan bersih tanpa toolbar.
+  - Tersedia juga **Unduh SS per Halaman (PNG)** di menu **Ekspor** dan **Simpan PDF** (`window.print()`).
 - **Viewer Gabungan & Ekspor Multi-Format**
-  - Beralih cepat antara tampilan **Kartu Penuh** dan **Daftar Ringkas**.
+  - Beralih cepat antara mode **Penuh** dan **Ringkas**.
   - Pencarian real-time berdasarkan teks soal, pilihan jawaban, atau nomor soal, plus tombol **Salin** per soal.
-  - Gambar di dalam soal otomatis disimpan ke Base64 secara lokal (hingga 8 MB per gambar) agar tetap tampil saat offline.
   - Ekspor ke **Markdown (+ Prompt Input AI)**, **Markdown (Soal Saja)**, **Teks Biasa (`.txt`)**, **HTML Offline (`.html`)**, dan **JSON (`.json`)**.
 - **Mode Input (Auto-Fill Jawaban)**
-  - Hasil ekspor **Markdown (+ Prompt Input AI)** menyertakan contoh blok JSON agar AI dapat menuliskan rangkuman jawaban yang siap ditempel kembali ke ekstensi.
+  - Hasil ekspor **Markdown (+ Prompt Input AI)** menyertakan contoh blok JSON agar AI dapat menuliskan rangkuman jawaban yang siap ditempel kembali ke tab **Input**.
   - Menerima input berupa seluruh teks respons AI (otomatis mengekstrak blok kode ```` ```json ````) maupun daftar teks baris seperti `1. a`, `2. b`.
   - Mendukung pengisian otomatis lintas halaman dengan menekan tombol *Next page* resmi Moodle agar jawaban tersimpan, dan **selalu berhenti aman sebelum tombol Finish attempt** agar Anda dapat memeriksa ulang sebelum mengirim.
 - **Aturan Humanize Esai Otomatis**
@@ -94,7 +93,7 @@ git clone https://github.com/cattlevya/qweaz.git
 2. Aktifkan sakelar **Developer mode** (Mode pengembang) di pojok kanan atas.
 3. Klik tombol **Load unpacked** (Muat yang belum dibuka).
 4. Pilih folder hasil clone atau ekstrak (`qweaz`) yang berisi file `manifest.json`.
-5. Pin ikon **Eldiru Quiz Capture & List** di toolbar browser agar mudah diakses.
+5. Pin ikon **Qweaz** di toolbar browser agar mudah diakses.
 
 > **Memperbarui Ekstensi:** Jika Anda menarik pembaruan terbaru (`git pull`), buka kembali `chrome://extensions` lalu klik ikon **Reload (↻)** pada kartu ekstensi.
 
@@ -102,20 +101,18 @@ git clone https://github.com/cattlevya/qweaz.git
 
 ## Cara Penggunaan
 
-### A. Gabung Semua Soal, Screenshot PNG, atau Simpan PDF
+### A. Ambil Semua Soal, Screenshot PNG, atau Simpan PDF
 1. Buka halaman quiz di Eldiru (`attempt.php`, `review.php`, atau `summary.php`).
-2. Klik ikon **Eldiru Quiz** di toolbar browser.
-3. Periksa info jumlah halaman dan jumlah soal yang terdeteksi, lalu atur opsi gambar atau rentang halaman bila perlu.
-4. Pilih:
-   - **Gabung Semua Soal** untuk membuka halaman viewer gabungan (mendukung Simpan PDF, Ekspor Markdown/TXT/HTML/JSON, dan SS).
-   - **SS Semua (PNG)** untuk langsung memindai seluruh halaman dan mengunduh screenshot PNG penuh secara otomatis.
+2. Klik ikon **Qweaz** di toolbar browser.
+3. Centang **Unduh screenshot semua soal (PNG)** bila ingin langsung menyimpan gambar PNG penuh setelah pemindaian, atau biarkan tidak dicentang untuk langsung melihat halaman gabungan.
+4. Klik **Ambil Semua Soal**.
 
 ### B. Alur Ekspor Markdown ke AI lalu Mode Input
-1. Setelah memindai soal, buka menu **Ekspor** pada halaman viewer lalu pilih **Salin Markdown (+ Prompt Input AI)**.
+1. Pada halaman viewer, buka menu **Ekspor** lalu pilih **Salin Markdown (+ Prompt Input AI)**.
 2. Tempelkan hasil Markdown ke AI pilihan Anda. AI akan menjawab soal dan menyertakan blok ```` ```json ```` di bagian akhir.
-3. Kembali ke tab halaman pengerjaan quiz Eldiru (`attempt.php`), buka ikon ekstensi, lalu pindah ke tab **Mode Input**.
-4. Tempel seluruh respons AI (atau hanya blok JSON / daftar nomor) ke kotak input. Pastikan status menampilkan jumlah jawaban yang terdeteksi.
-5. Klik **Isi Jawaban ke Halaman**. Periksa kembali semua jawaban yang sudah terisi sebelum menekan tombol *Finish attempt* di Eldiru.
+3. Kembali ke tab halaman pengerjaan quiz Eldiru (`attempt.php`), buka ikon **Qweaz**, lalu pindah ke tab **Input**.
+4. Tempel seluruh respons AI (atau hanya blok JSON / daftar nomor) ke kotak teks, lalu klik **Isi Jawaban**.
+5. Periksa kembali semua jawaban yang sudah terisi sebelum menekan tombol *Finish attempt* di Eldiru.
 
 ---
 
@@ -126,7 +123,7 @@ qweaz/
 ├── manifest.json         # Konfigurasi Manifest V3
 ├── background.js         # Service worker: orkestrasi scan, auto-fill, dan captureVisibleTab
 ├── content.js            # Content script: ekstraksi halaman quiz, inlining gambar, pengisian form
-├── popup.html/css/js     # Antarmuka popup (tab Capture & Mode Input)
+├── popup.html/css/js     # Antarmuka popup (tab Ambil & Input)
 ├── viewer.html/css/js    # Halaman gabungan soal, filter, ekspor, dan mesin stitching PNG
 ├── lib/
 │   └── parser-utils.js   # Parser halaman Moodle, sanitasi HTML, formatter ekspor, auto-fill DOM

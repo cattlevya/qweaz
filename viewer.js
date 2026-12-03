@@ -13,7 +13,6 @@
     toolbarTitle: document.getElementById('toolbarTitle'),
     toolbarMeta: document.getElementById('toolbarMeta'),
     btnSsAll: document.getElementById('btnSsAll'),
-    btnSsPerPage: document.getElementById('btnSsPerPage'),
     btnPrintPdf: document.getElementById('btnPrintPdf'),
     btnExportMenu: document.getElementById('btnExportMenu'),
     exportMenu: document.getElementById('exportMenu'),
@@ -93,7 +92,6 @@
 
   function setToolbarActionsEnabled(enabled) {
     els.btnSsAll.disabled = !enabled;
-    els.btnSsPerPage.disabled = !enabled;
     els.btnPrintPdf.disabled = !enabled;
     els.btnExportMenu.disabled = !enabled;
   }
@@ -680,7 +678,6 @@
     });
 
     els.btnSsAll.addEventListener('click', () => captureRegionToPngs('all'));
-    els.btnSsPerPage.addEventListener('click', () => captureRegionToPngs('per-page'));
     els.btnPrintPdf.addEventListener('click', () => window.print());
     els.btnReloadViewer.addEventListener('click', () => loadStoredScan());
 
@@ -723,6 +720,10 @@
       const btn = e.target.closest('button[data-export]');
       if (!btn) return;
       setExportMenuOpen(false, false);
+      if (btn.dataset.export === 'ss-per-page') {
+        captureRegionToPngs('per-page');
+        return;
+      }
       handleExport(btn.dataset.export).catch((err) => {
         showToast(`Ekspor gagal: ${err?.message || 'Error'}`, 4000);
       });

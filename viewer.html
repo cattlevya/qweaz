@@ -43,10 +43,12 @@
             <button type="button" role="menuitem" data-export="dl-txt">Unduh Teks (.txt)</button>
             <button type="button" role="menuitem" data-export="dl-html">Unduh HTML Offline (.html)</button>
             <button type="button" role="menuitem" data-export="dl-json">Unduh JSON (.json)</button>
+            <hr>
+            <button type="button" role="menuitem" data-export="ss-per-page">Unduh SS per Halaman (PNG)</button>
           </div>
         </div>
 
-        <button type="button" id="btnSsAll" class="btn btn-primary">SS Semua (PNG)</button>
+        <button type="button" id="btnSsAll" class="btn btn-primary">Unduh SS (PNG)</button>
       </div>
     </header>
 
@@ -58,14 +60,12 @@
         </div>
 
         <div class="segmented" role="group" aria-label="Mode tampilan">
-          <button type="button" id="modeFullBtn" class="seg-btn active" aria-pressed="true">Kartu Penuh</button>
-          <button type="button" id="modeListBtn" class="seg-btn" aria-pressed="false">Daftar Ringkas</button>
+          <button type="button" id="modeFullBtn" class="seg-btn active" aria-pressed="true">Penuh</button>
+          <button type="button" id="modeListBtn" class="seg-btn" aria-pressed="false">Ringkas</button>
         </div>
       </div>
 
       <div class="subbar-right">
-        <button type="button" id="btnSsPerPage" class="btn btn-outline btn-sm">SS per Halaman</button>
-
         <div class="toggles">
           <label class="toggle-item">
             <input type="checkbox" id="chkPageDividers" checked>
@@ -91,7 +91,7 @@
 
       <div id="emptyState" class="state-card hidden">
         <h2>Belum Ada Data Soal</h2>
-        <p>Belum ada soal yang tersimpan. Buka halaman quiz di Eldiru, klik ikon <strong>Eldiru Quiz</strong> di toolbar browser, lalu pilih <strong>Gabung Semua Soal</strong>.</p>
+        <p>Belum ada soal yang tersimpan. Buka halaman quiz di Eldiru, klik ikon <strong>Qweaz</strong> di toolbar browser, lalu pilih <strong>Ambil Semua Soal</strong>.</p>
       </div>
 
       <div id="errorState" class="state-card state-error hidden" role="alert">

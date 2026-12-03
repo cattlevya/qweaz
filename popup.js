@@ -18,21 +18,16 @@
     tabInputBtn: document.getElementById('tabInputBtn'),
     capturePanel: document.getElementById('capturePanel'),
     inputPanel: document.getElementById('inputPanel'),
-    detectLoading: document.getElementById('detectLoading'),
-    detectError: document.getElementById('detectError'),
-    detectSuccess: document.getElementById('detectSuccess'),
-    quizModeBadge: document.getElementById('quizModeBadge'),
+    statusLoading: document.getElementById('statusLoading'),
+    statusMessage: document.getElementById('statusMessage'),
+    statusReady: document.getElementById('statusReady'),
     quizTitle: document.getElementById('quizTitle'),
-    courseName: document.getElementById('courseName'),
-    statPages: document.getElementById('statPages'),
-    statQuestions: document.getElementById('statQuestions'),
-    statPerPage: document.getElementById('statPerPage'),
+    statusStats: document.getElementById('statusStats'),
+    quizModeChip: document.getElementById('quizModeChip'),
+    captureCountChip: document.getElementById('captureCountChip'),
+    optDownloadSs: document.getElementById('optDownloadSs'),
     sequentialNotice: document.getElementById('sequentialNotice'),
     lockedCountText: document.getElementById('lockedCountText'),
-    optIncludeImages: document.getElementById('optIncludeImages'),
-    optPageFrom: document.getElementById('optPageFrom'),
-    optPageTo: document.getElementById('optPageTo'),
-    optSpeed: document.getElementById('optSpeed'),
     progressCard: document.getElementById('progressCard'),
     progressText: document.getElementById('progressText'),
     progressCount: document.getElementById('progressCount'),
@@ -40,13 +35,12 @@
     collectedInfo: document.getElementById('collectedInfo'),
     btnAbort: document.getElementById('btnAbort'),
     scanFeedback: document.getElementById('scanFeedback'),
-    btnScanList: document.getElementById('btnScanList'),
-    btnScanSs: document.getElementById('btnScanSs'),
+    btnStartScan: document.getElementById('btnStartScan'),
     btnOpenLatest: document.getElementById('btnOpenLatest'),
-    inputModeNotice: document.getElementById('inputModeNotice'),
     inputAnswersText: document.getElementById('inputAnswersText'),
     btnClearInput: document.getElementById('btnClearInput'),
     inputParseStatus: document.getElementById('inputParseStatus'),
+    inputCountChip: document.getElementById('inputCountChip'),
     optAutoAdvance: document.getElementById('optAutoAdvance'),
     fillProgressCard: document.getElementById('fillProgressCard'),
     fillProgressText: document.getElementById('fillProgressText'),
@@ -82,85 +76,62 @@
     return detectedData.mode === 'generic' && detectedData.currentPageQuestionCount > 0;
   }
 
-  function updateInputModeAvailability() {
-    if (!detectedData) {
-      els.inputModeNotice.classList.add('hidden');
-      els.btnStartFill.disabled = true;
-      return;
-    }
-
-    if (!isFillSupportedOnCurrentPage()) {
-      els.inputModeNotice.textContent =
-        'Mode Input aktif saat Anda membuka halaman pengerjaan quiz (attempt.php).';
-      els.inputModeNotice.classList.remove('hidden');
-      els.btnStartFill.disabled = true;
-      return;
-    }
-
-    els.inputModeNotice.classList.add('hidden');
-    els.btnStartFill.disabled = isFillRunning || !parsedInput.ok || parsedInput.count === 0;
+  function updateInputButtonState() {
+    els.btnStartFill.disabled =
+      !isFillSupportedOnCurrentPage() ||
+      isFillRunning ||
+      !parsedInput.ok ||
+      parsedInput.count === 0;
   }
 
   function refreshParsedInputPreview() {
     const raw = els.inputAnswersText.value;
     if (!raw.trim()) {
       parsedInput = { ok: false, count: 0, answers: {}, formatDetected: 'none', error: '' };
-      els.inputParseStatus.textContent = 'Belum ada jawaban yang ditempel.';
+      els.inputParseStatus.textContent = 'Tempel jawaban AI di atas.';
       els.inputParseStatus.className = 'parse-status';
-      updateInputModeAvailability();
+      els.inputCountChip.textContent = '0 jawaban';
+      updateInputButtonState();
       return;
     }
 
     parsedInput = globalThis.EldiruUtils.parseAnswerInput(raw);
     if (parsedInput.ok && parsedInput.count > 0) {
-      els.inputParseStatus.textContent = `${parsedInput.count} jawaban terdeteksi (format ${parsedInput.formatDetected}).`;
+      els.inputParseStatus.textContent = `Format ${parsedInput.formatDetected} valid`;
       els.inputParseStatus.className = 'parse-status is-valid';
+      els.inputCountChip.textContent = `${parsedInput.count} jawaban`;
     } else {
       els.inputParseStatus.textContent = parsedInput.error || 'Format jawaban belum dikenali.';
       els.inputParseStatus.className = 'parse-status is-invalid';
+      els.inputCountChip.textContent = '0 jawaban';
     }
-    updateInputModeAvailability();
+    updateInputButtonState();
   }
 
-  function showDetectError(msg) {
-    els.detectLoading.classList.add('hidden');
-    els.detectSuccess.classList.add('hidden');
-    els.detectError.textContent = msg;
-    els.detectError.classList.remove('hidden');
-    els.btnScanList.disabled = true;
-    els.btnScanSs.disabled = true;
+  function showStatusMessage(msg) {
+    els.statusLoading.classList.add('hidden');
+    els.statusReady.classList.add('hidden');
+    els.statusMessage.textContent = msg;
+    els.statusMessage.classList.remove('hidden');
+    els.captureCountChip.textContent = 'Siap';
+    els.btnStartScan.disabled = true;
     detectedData = { isQuizPage: false, mode: 'none' };
-    updateInputModeAvailability();
+    updateInputButtonState();
   }
 
-  function showDetectSuccess(data) {
+  function showStatusReady(data) {
     detectedData = data;
-    els.detectLoading.classList.add('hidden');
-    els.detectError.classList.add('hidden');
-    els.detectSuccess.classList.remove('hidden');
-
-    els.quizModeBadge.textContent = MODE_LABELS[data.mode] || 'Quiz';
-    els.quizTitle.textContent = data.quizTitle || 'Quiz Eldiru';
-
-    if (data.courseName) {
-      els.courseName.textContent = data.courseName;
-      els.courseName.classList.remove('hidden');
-    } else {
-      els.courseName.classList.add('hidden');
-    }
+    els.statusLoading.classList.add('hidden');
+    els.statusMessage.classList.add('hidden');
+    els.statusReady.classList.remove('hidden');
 
     const pageCount = Array.isArray(data.pages) ? data.pages.length : 0;
     const totalQ = data.totalNavQuestions || data.currentPageQuestionCount || 0;
-    const perPage = data.estimatedPerPage || 0;
 
-    els.statPages.textContent = String(pageCount);
-    els.statQuestions.textContent = String(totalQ);
-    els.statPerPage.textContent = String(perPage);
-
-    if (pageCount > 0) {
-      els.optPageFrom.max = String(pageCount);
-      els.optPageTo.max = String(pageCount);
-    }
+    els.quizTitle.textContent = data.quizTitle || 'Quiz Eldiru';
+    els.statusStats.textContent = `${pageCount} hal, ${totalQ} soal`;
+    els.quizModeChip.textContent = MODE_LABELS[data.mode] || 'Quiz';
+    els.captureCountChip.textContent = totalQ > 0 ? `${totalQ} soal` : 'Siap';
 
     if (data.isSequential && data.lockedQuestionCount > 0) {
       els.lockedCountText.textContent = String(data.lockedQuestionCount);
@@ -170,19 +141,17 @@
     }
 
     const canScan = pageCount > 0 || data.currentPageQuestionCount > 0;
-    els.btnScanList.disabled = !canScan;
-    els.btnScanSs.disabled = !canScan;
-    updateInputModeAvailability();
+    els.btnStartScan.disabled = !canScan;
+    updateInputButtonState();
   }
 
-  function setScanningButtons(isRunning) {
+  function setScanButtonState(isRunning) {
     const canScan = Boolean(
       detectedData &&
         detectedData.isQuizPage &&
         ((detectedData.pages && detectedData.pages.length > 0) || detectedData.currentPageQuestionCount > 0)
     );
-    els.btnScanList.disabled = isRunning || !canScan;
-    els.btnScanSs.disabled = isRunning || !canScan;
+    els.btnStartScan.disabled = isRunning || !canScan;
   }
 
   function renderScanState(scan) {
@@ -198,22 +167,22 @@
       const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 8;
       els.progressBar.style.width = `${pct}%`;
       els.collectedInfo.textContent = `${scan.collectedCount || 0} soal terkumpul`;
-      setScanningButtons(true);
+      setScanButtonState(true);
       return;
     }
 
     els.progressCard.classList.add('hidden');
-    setScanningButtons(false);
+    setScanButtonState(false);
 
     if (scan.status === 'error') {
       els.scanFeedback.textContent = scan.error || 'Terjadi kesalahan saat scan.';
-      els.scanFeedback.className = 'notice notice-error';
+      els.scanFeedback.className = 'feedback-bar feedback-error';
     } else if (scan.status === 'aborted') {
       els.scanFeedback.textContent = 'Pemindaian dibatalkan.';
-      els.scanFeedback.className = 'notice notice-warning';
+      els.scanFeedback.className = 'feedback-bar feedback-warn';
     } else if (scan.status === 'done') {
-      els.scanFeedback.textContent = scan.statusText || 'Scan selesai. Tab hasil telah dibuka.';
-      els.scanFeedback.className = 'notice notice-info';
+      els.scanFeedback.textContent = scan.statusText || 'Selesai. Halaman gabungan telah dibuka.';
+      els.scanFeedback.className = 'feedback-bar feedback-info';
       els.btnOpenLatest.classList.remove('hidden');
     } else {
       els.scanFeedback.classList.add('hidden');
@@ -234,19 +203,19 @@
       const pct = total > 0 ? Math.min(100, Math.max(8, Math.round((filledCount / total) * 100))) : 10;
       els.fillProgressBar.style.width = `${pct}%`;
       els.fillPagesInfo.textContent = `${fill.pagesProcessed || 0} halaman diproses`;
-      updateInputModeAvailability();
+      updateInputButtonState();
       return;
     }
 
     els.fillProgressCard.classList.add('hidden');
-    updateInputModeAvailability();
+    updateInputButtonState();
 
     if (fill.status === 'error') {
       els.fillFeedback.textContent = fill.error || 'Terjadi kesalahan saat mengisi jawaban.';
-      els.fillFeedback.className = 'notice notice-error';
+      els.fillFeedback.className = 'feedback-bar feedback-error';
     } else if (fill.status === 'aborted') {
       els.fillFeedback.textContent = fill.statusText || 'Pengisian jawaban dihentikan.';
-      els.fillFeedback.className = 'notice notice-warning';
+      els.fillFeedback.className = 'feedback-bar feedback-warn';
     } else if (fill.status === 'done') {
       let msg = fill.statusText || 'Pengisian selesai.';
       if (Array.isArray(fill.failedItems) && fill.failedItems.length > 0) {
@@ -254,7 +223,7 @@
         msg += ` (Tidak cocok di soal: ${failedNums})`;
       }
       els.fillFeedback.textContent = msg;
-      els.fillFeedback.className = 'notice notice-info';
+      els.fillFeedback.className = 'feedback-bar feedback-info';
     } else {
       els.fillFeedback.classList.add('hidden');
     }
@@ -269,11 +238,8 @@
       ]);
       const prefs = stored?.eldiruPopupPrefs;
       if (prefs) {
-        if (typeof prefs.includeImages === 'boolean') {
-          els.optIncludeImages.checked = prefs.includeImages;
-        }
-        if (prefs.delayMs) {
-          els.optSpeed.value = String(prefs.delayMs);
+        if (typeof prefs.downloadSs === 'boolean') {
+          els.optDownloadSs.checked = prefs.downloadSs;
         }
         if (typeof prefs.autoAdvance === 'boolean') {
           els.optAutoAdvance.checked = prefs.autoAdvance;
@@ -293,48 +259,37 @@
   function savePreferences() {
     chrome.storage.local.set({
       eldiruPopupPrefs: {
-        includeImages: els.optIncludeImages.checked,
-        delayMs: Number(els.optSpeed.value) || 200,
+        downloadSs: els.optDownloadSs.checked,
         autoAdvance: els.optAutoAdvance.checked
       }
     }).catch(() => {});
   }
 
-  async function startScan(autoAction) {
+  async function startScan() {
     if (!activeTabId) return;
     savePreferences();
 
-    const rawFrom = els.optPageFrom.value.trim();
-    const rawTo = els.optPageTo.value.trim();
-    const pageFrom = rawFrom ? parseInt(rawFrom, 10) : null;
-    const pageTo = rawTo ? parseInt(rawTo, 10) : null;
-
-    if (pageFrom && pageTo && pageFrom > pageTo) {
-      els.scanFeedback.textContent = 'Rentang halaman tidak valid: "Dari hal." lebih besar dari "Sampai hal."';
-      els.scanFeedback.className = 'notice notice-error';
-      return;
-    }
-
     els.scanFeedback.classList.add('hidden');
-    setScanningButtons(true);
+    setScanButtonState(true);
 
+    const autoAction = els.optDownloadSs.checked ? 'ss' : 'view';
     const res = await chrome.runtime.sendMessage({
       type: 'BG_START_SCAN',
       tabId: activeTabId,
       autoAction,
       options: {
-        includeImages: els.optIncludeImages.checked,
+        includeImages: true,
         useShowAllOnReview: true,
-        delayMs: Number(els.optSpeed.value) || 200,
-        pageFrom,
-        pageTo
+        delayMs: 200,
+        pageFrom: null,
+        pageTo: null
       }
     });
 
     if (!res?.ok) {
-      setScanningButtons(false);
+      setScanButtonState(false);
       els.scanFeedback.textContent = res?.error || 'Gagal memulai scan.';
-      els.scanFeedback.className = 'notice notice-error';
+      els.scanFeedback.className = 'feedback-bar feedback-error';
     }
   }
 
@@ -343,7 +298,7 @@
     savePreferences();
     els.fillFeedback.classList.add('hidden');
     isFillRunning = true;
-    updateInputModeAvailability();
+    updateInputButtonState();
 
     const res = await chrome.runtime.sendMessage({
       type: 'BG_START_FILL',
@@ -355,9 +310,9 @@
 
     if (!res?.ok) {
       isFillRunning = false;
-      updateInputModeAvailability();
+      updateInputButtonState();
       els.fillFeedback.textContent = res?.error || 'Gagal memulai Mode Input.';
-      els.fillFeedback.className = 'notice notice-error';
+      els.fillFeedback.className = 'feedback-bar feedback-error';
     }
   }
 
@@ -378,8 +333,7 @@
     els.tabCaptureBtn.addEventListener('keydown', handleTabKeydown);
     els.tabInputBtn.addEventListener('keydown', handleTabKeydown);
 
-    els.optIncludeImages.addEventListener('change', savePreferences);
-    els.optSpeed.addEventListener('change', savePreferences);
+    els.optDownloadSs.addEventListener('change', savePreferences);
     els.optAutoAdvance.addEventListener('change', savePreferences);
 
     els.inputAnswersText.addEventListener('input', () => {
@@ -395,8 +349,7 @@
       els.inputAnswersText.focus();
     });
 
-    els.btnScanList.addEventListener('click', () => startScan('view'));
-    els.btnScanSs.addEventListener('click', () => startScan('ss'));
+    els.btnStartScan.addEventListener('click', startScan);
     els.btnAbort.addEventListener('click', () => {
       chrome.runtime.sendMessage({ type: 'BG_ABORT_SCAN' }).catch(() => {});
     });
@@ -425,8 +378,8 @@
     if (stateRes?.ok) {
       if (stateRes.hasLatestScan) {
         els.btnOpenLatest.classList.remove('hidden');
-        if (stateRes.latestSummary?.quizTitle) {
-          els.btnOpenLatest.textContent = `Buka Hasil Terakhir (${stateRes.latestSummary.totalQuestions} soal)`;
+        if (stateRes.latestSummary?.totalQuestions) {
+          els.btnOpenLatest.textContent = `Buka hasil terakhir (${stateRes.latestSummary.totalQuestions} soal)`;
         }
       }
       if (stateRes.scan && stateRes.scan.status === 'running') {
@@ -442,7 +395,7 @@
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
     const tab = tabs[0];
     if (!tab || !tab.id) {
-      showDetectError('Tidak ada tab aktif yang ditemukan. Buka tab quiz Eldiru lalu buka kembali ekstensi.');
+      showStatusMessage('Buka halaman quiz Eldiru (attempt / review) untuk mulai.');
       return;
     }
     activeTabId = tab.id;
@@ -454,7 +407,7 @@
       url.startsWith('chrome-extension://') ||
       url.startsWith('about:')
     ) {
-      showDetectError('Halaman sistem browser tidak didukung. Buka halaman quiz Eldiru lalu klik ikon ekstensi.');
+      showStatusMessage('Buka halaman quiz Eldiru (attempt / review) untuk mulai.');
       return;
     }
 
@@ -464,19 +417,17 @@
     }).catch((err) => ({ ok: false, error: err?.message }));
 
     if (!detectRes?.ok) {
-      showDetectError(detectRes?.error || 'Gagal membaca halaman aktif. Muat ulang tab Eldiru lalu coba lagi.');
+      showStatusMessage(detectRes?.error || 'Muat ulang tab Eldiru lalu buka kembali ekstensi.');
       return;
     }
 
     const data = detectRes.data;
     if (!data?.isQuizPage) {
-      showDetectError(
-        'Halaman ini bukan halaman quiz Eldiru/Moodle. Buka halaman pengerjaan (attempt), review, atau ringkasan quiz.'
-      );
+      showStatusMessage('Buka halaman quiz Eldiru (attempt / review) untuk mulai.');
       return;
     }
 
-    showDetectSuccess(data);
+    showStatusReady(data);
   }
 
   document.addEventListener('DOMContentLoaded', init);

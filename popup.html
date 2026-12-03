@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Eldiru Quiz Capture &amp; List</title>
+  <title>Qweaz: Eldiru Quiz Capture &amp; List</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="popup-shell">
     <header class="topbar">
       <div class="brand">
-        <img src="icons/icon48.png" width="26" height="26" alt="" aria-hidden="true" class="brand-icon">
-        <h1>Eldiru Quiz</h1>
+        <img src="icons/icon48.png" width="24" height="24" alt="" aria-hidden="true" class="brand-icon">
+        <h1>Qweaz</h1>
       </div>
 
       <div class="tab-bar" role="tablist" aria-label="Mode ekstensi">
@@ -23,7 +23,7 @@
           aria-selected="true"
           aria-controls="capturePanel"
         >
-          Capture
+          Ambil
         </button>
         <button
           type="button"
@@ -34,73 +34,47 @@
           aria-controls="inputPanel"
           tabindex="-1"
         >
-          Mode Input
+          Input
         </button>
       </div>
     </header>
 
-    <main class="content">
-      <section id="detectCard" class="card status-card" aria-label="Status halaman quiz">
-        <div id="detectLoading" class="detect-loading">Mendeteksi halaman quiz aktif...</div>
+    <div id="statusBar" class="status-bar" role="status" aria-live="polite">
+      <div id="statusLoading" class="status-line">Mendeteksi halaman Eldiru...</div>
 
-        <div id="detectError" class="notice notice-warning hidden" role="status"></div>
+      <div id="statusMessage" class="status-line status-warn hidden"></div>
 
-        <div id="detectSuccess" class="hidden">
-          <div class="quiz-title-row">
-            <span id="quizModeBadge" class="badge-mode">Quiz</span>
-            <h2 id="quizTitle" class="quiz-title">-</h2>
-          </div>
-          <p id="courseName" class="course-name hidden"></p>
-
-          <div class="stats-grid">
-            <div class="stat-box">
-              <span class="stat-label">Halaman</span>
-              <strong id="statPages" class="stat-value">0</strong>
-            </div>
-            <div class="stat-box">
-              <span class="stat-label">Soal</span>
-              <strong id="statQuestions" class="stat-value">0</strong>
-            </div>
-            <div class="stat-box">
-              <span class="stat-label">Per hal.</span>
-              <strong id="statPerPage" class="stat-value">0</strong>
-            </div>
-          </div>
-
-          <div id="sequentialNotice" class="notice notice-info hidden">
-            <strong>Navigasi bertahap:</strong> <span id="lockedCountText"></span> soal masih terkunci dan baru bisa diambil setelah dibuka.
-          </div>
+      <div id="statusReady" class="status-ready hidden">
+        <div class="status-main">
+          <span id="quizTitle" class="status-title">-</span>
+          <span id="statusStats" class="status-stats">0 hal, 0 soal</span>
         </div>
-      </section>
+        <span id="quizModeChip" class="chip-dark">Quiz</span>
+      </div>
+    </div>
 
+    <main class="content">
       <section id="capturePanel" class="tab-panel" role="tabpanel" aria-labelledby="tabCaptureBtn">
-        <div id="settingsCard" class="card settings-card">
+        <div class="feature-card">
+          <div class="card-head">
+            <h2>Semua Halaman Soal</h2>
+            <span id="captureCountChip" class="chip-dark">Siap</span>
+          </div>
+          <p class="card-desc">
+            Otomatis mengambil seluruh halaman soal ke satu halaman gabungan, siap disalin ke Markdown atau disimpan ke PDF.
+          </p>
+
           <label class="checkbox-row">
-            <input type="checkbox" id="optIncludeImages" checked>
-            <span>Sertakan gambar soal untuk tampilan offline</span>
+            <input type="checkbox" id="optDownloadSs">
+            <span>Unduh screenshot semua soal (PNG)</span>
           </label>
 
-          <div class="form-row">
-            <div class="field-group">
-              <label for="optPageFrom">Dari hal.</label>
-              <input type="number" id="optPageFrom" min="1" placeholder="Semua">
-            </div>
-            <div class="field-group">
-              <label for="optPageTo">Sampai hal.</label>
-              <input type="number" id="optPageTo" min="1" placeholder="Semua">
-            </div>
-            <div class="field-group">
-              <label for="optSpeed">Jeda muat</label>
-              <select id="optSpeed">
-                <option value="200" selected>Normal (200ms)</option>
-                <option value="450">Lambat (450ms)</option>
-                <option value="80">Cepat (80ms)</option>
-              </select>
-            </div>
+          <div id="sequentialNotice" class="inline-note hidden">
+            <strong>Mode bertahap:</strong> <span id="lockedCountText"></span> soal masih terkunci sebelum dibuka.
           </div>
         </div>
 
-        <div id="progressCard" class="card progress-card hidden">
+        <div id="progressCard" class="progress-card hidden">
           <div class="progress-header">
             <span id="progressText">Menyiapkan pemindaian...</span>
             <span id="progressCount" class="progress-count">0/0</span>
@@ -110,52 +84,47 @@
           </div>
           <div class="progress-actions">
             <span id="collectedInfo" class="collected-info">0 soal terkumpul</span>
-            <button type="button" id="btnAbort" class="btn btn-danger-outline btn-sm">Batalkan</button>
+            <button type="button" id="btnAbort" class="btn-outline-sm">Batalkan</button>
           </div>
         </div>
 
-        <div id="scanFeedback" class="notice hidden" role="status" aria-live="polite"></div>
+        <div id="scanFeedback" class="feedback-bar hidden" role="status" aria-live="polite"></div>
 
         <div class="actions">
-          <div class="cta-row">
-            <button type="button" id="btnScanList" class="btn btn-primary" disabled>
-              Gabung Semua Soal
-            </button>
-            <button type="button" id="btnScanSs" class="btn btn-outline" disabled>
-              SS Semua (PNG)
-            </button>
-          </div>
-          <button type="button" id="btnOpenLatest" class="btn btn-ghost hidden">
-            Buka Hasil Terakhir
+          <button type="button" id="btnStartScan" class="btn-primary" disabled>
+            Ambil Semua Soal
+          </button>
+          <button type="button" id="btnOpenLatest" class="btn-text hidden">
+            Buka hasil terakhir
           </button>
         </div>
       </section>
 
       <section id="inputPanel" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabInputBtn">
-        <div id="inputModeNotice" class="notice notice-warning hidden" role="status"></div>
-
-        <div class="card input-card">
-          <div class="input-card-header">
-            <label for="inputAnswersText" class="input-label">Tempel jawaban dari AI</label>
+        <div class="feature-card feature-card-input">
+          <div class="card-head">
+            <h2><label for="inputAnswersText">Isi Jawaban Otomatis</label></h2>
             <button type="button" id="btnClearInput" class="btn-link">Bersihkan</button>
           </div>
-          <p class="input-hint">
-            Tempel seluruh respons AI (blok <code>```json</code> dari ekspor Markdown) atau daftar baris seperti <code>1. a</code>, <code>2. b</code>.
-          </p>
+
           <textarea
             id="inputAnswersText"
-            rows="6"
-            placeholder='{"answers": {"1": "a", "2": ["a", "c"], "3": "True"}}'
+            rows="5"
+            placeholder='Tempel respons AI (blok ```json atau daftar 1. a, 2. b)'
           ></textarea>
-          <div id="inputParseStatus" class="parse-status" aria-live="polite">Belum ada jawaban yang ditempel.</div>
+
+          <div class="parse-row">
+            <span id="inputParseStatus" class="parse-status" aria-live="polite">Tempel jawaban AI di atas.</span>
+            <span id="inputCountChip" class="chip-dark">0 jawaban</span>
+          </div>
 
           <label class="checkbox-row checkbox-row-compact">
             <input type="checkbox" id="optAutoAdvance" checked>
-            <span>Otomatis lanjut ke halaman berikutnya (berhenti sebelum Finish)</span>
+            <span>Otomatis lanjut semua halaman (berhenti sebelum Finish)</span>
           </label>
         </div>
 
-        <div id="fillProgressCard" class="card progress-card hidden">
+        <div id="fillProgressCard" class="progress-card hidden">
           <div class="progress-header">
             <span id="fillProgressText">Mengisi jawaban...</span>
             <span id="fillProgressCount" class="progress-count">0/0</span>
@@ -165,15 +134,15 @@
           </div>
           <div class="progress-actions">
             <span id="fillPagesInfo" class="collected-info">0 halaman diproses</span>
-            <button type="button" id="btnAbortFill" class="btn btn-danger-outline btn-sm">Hentikan</button>
+            <button type="button" id="btnAbortFill" class="btn-outline-sm">Hentikan</button>
           </div>
         </div>
 
-        <div id="fillFeedback" class="notice hidden" role="status" aria-live="polite"></div>
+        <div id="fillFeedback" class="feedback-bar hidden" role="status" aria-live="polite"></div>
 
         <div class="actions">
-          <button type="button" id="btnStartFill" class="btn btn-primary" disabled>
-            Isi Jawaban ke Halaman
+          <button type="button" id="btnStartFill" class="btn-primary" disabled>
+            Isi Jawaban
           </button>
         </div>
       </section>
